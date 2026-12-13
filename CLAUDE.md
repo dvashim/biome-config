@@ -43,7 +43,7 @@ Each preset also has a slash alias (`./react/strict` = `./react-strict`) in `pac
   - deliberate overrides of recommended rules (a different severity, options, or `"off"`).
 
   A recommended stable rule at its default severity is redundant. The recommended set never enables nursery, so every nursery rule is opt-in, and the `-stable` variants come down to the recommended baseline plus the stable opt-ins.
-- **Framework rules** (React, Next.js, React Native, Playwright, Tailwind, TanStack Query, Drizzle…) are listed one by one, not enabled through `domains`. Most therefore bypass Biome's dependency gate and fire in every consumer project.
+- **Framework rules** (React, Next.js, React Native, Playwright, Tailwind, TanStack Query, Drizzle, Convex…) are listed one by one, not enabled through `domains`. Most therefore bypass Biome's dependency gate and fire in every consumer project.
 - **Use `"preset": "recommended"`**, never the deprecated `recommended` field.
 - **Key order** comes from the `useSortedKeys` assist with `groupByNesting`. Within a category, string-valued rules (`"warn"`) sort before object-valued ones, and the comparison is not plain lexicographic, so let the assist sort rather than sorting by hand.
 - **Root `biome.json`** extends `dist/biome.recommended.json`, so editing that preset changes how this repo checks itself. It also adds the sorted-keys assist and excludes all Markdown, so Biome never rewrites `README.md`, `CHANGELOG.md`, or OpenSpec files.
@@ -61,8 +61,8 @@ It compares the presets and README with `audit/rule-metadata.json`, which holds 
 
 Scope is defined by the constants at the top of `scripts/check-presets.ts`:
 
-- **In scope:** js, ts, css, scss, html, json, and jsonc rules, plus the `react`, `next`, `reactNative`, `test`, and `project` domains.
-- **Out of scope:** GraphQL-, Markdown-, and YAML-only rules, and rules that serve only Vue, Solid, Qwik, Svelte, or Astro.
+- **In scope:** js, ts, css, scss, html, json, jsonc, and yaml rules, plus the `react`, `next`, `reactNative`, `test`, and `project` domains.
+- **Out of scope:** GraphQL- and Markdown-only rules, and rules that serve only Vue, Solid, Qwik, Svelte, or Astro.
 
 A rule the metadata can't place goes in `audit/rule-exclusions.json`, which is hand-edited: each entry has a `direction` (`in`/`out`) and a reason. The check rejects redundant or contradicted entries.
 
