@@ -1,5 +1,138 @@
 # @dvashim/biome-config
 
+## 1.23.0
+
+### Minor Changes
+
+- [#245](https://github.com/dvashim/biome-config/pull/245) [`98f43d7`](https://github.com/dvashim/biome-config/commit/98f43d737bb079a82f453918455af90f3fecd51f) - Target Biome 2.6.11: add 108 nursery rules, 106 of them new in Biome 2.6.7–2.6.11, and bring YAML rules into scope
+  
+  - **`react-strict` and `react-balanced` now require Biome 2.6.11 or later.** They list rules that only 2.6.11 declares. Under any earlier 2.6 release they stop with `Found an unknown key` before checking anything: 8 unknown keys under 2.6.10, and 106 under 2.6.6. Upgrade `@biomejs/biome` together with this package. `recommended`, `react-recommended`, and both `-stable` variants change no rule and still load under 2.6.6–2.6.10. There they print an information notice that the configuration schema version does not match the CLI version, which fails nothing.
+  - **108 nursery rules**, all at `warn` in `react-strict`. 106 are new in Biome 2.6.7–2.6.11. The other two, `noDuplicateMapKeys` and `noYamlBooleanKeys`, are older YAML rules that the new YAML scope brings in. Each was run against fixtures under 2.6.11.
+    - JavaScript and TypeScript: `noAmd`, `noArrayReduce`, `noAsyncPromiseFinally`, `noBreakInNestedLoop`, `noBufferConstructor`, `noCanvasToImage`, `noCollectionBracketAccess`, `noConfusingArraySplice`, `noDisabledAttribute`, `noDuplicateIfBranches`, `noDuplicateTypeConstituents`, `noDynamicRequire`, `noImmediateMutation`, `noInvalidFetchOptions`, `noJasmineGlobals`, `noLateCurrentTargetAccess`, `noMixedReturns`, `noMutableExports`, `noNegatedComparison`, `noNewArray`, `noOuterScopeInIsolatedFunctions`, `noRedundantTypeConstituents`, `noTripleSlashReference`, `noUnsafeSqliteInterpolation`, `noUselessBind`, `noUselessFallbackInSpread`, `noUselessNestedTernary`, `noUselessParameterPropertyAssignment`, `noUselessQualifier`, `noUselessSetConstruction`, `noUselessSpread`, `useAtomicUpdates`, `useAwaitInsteadOfThen`, `useCatchErrorName`, `useConsistentBooleanName`, `useConsistentBooleanProps`, `useConsistentDefaultExportStyle`, `useConsistentExistenceIndexCheck`, `useConsistentGenericConstructors`, `useConsistentIndexedObjectStyle`, `useConsistentTupleLabels`, `useCustomErrorDefinition`, `useEarlyContinue`, `useElseIf`, `useGlobalRegexInMatchAll`, `useGlobalRegexInReplaceAll`, `useNegativeIndex`, `usePromiseParamNames`, `useRegexIgnoreCase`, `useSetHas`, `useSetMethods`, `useTopLevelRequire` and `useValidCharacterComparison`.
+    - Type-aware: `noArrayDelete`, `noMisusedSpread`, `noUnsafeMemberAccess` and `noUselessDefaultAssignment`.
+    - Cross-file: `noDuplicateExports`, `noUnresolvedDefaultImport`, `noUselessReExportAll` and `useValidNamespaceImports`. They skip CommonJS modules, declaration files, and imports that Biome can't resolve. On a 1,560-file corpus, these and the type-aware four together added about 3% to lint time.
+    - CSS and SCSS: `noExcessiveSelectorComplexity`, `noScssDeprecatedColorFunctions`, `noScssNullComparison`, `noUnknownAtRuleDescriptor` and `useConsistentFontWeightNotation`.
+    - `package.json`: `usePackageJsonValidLicense` and `usePackageJsonValidOs`.
+    - YAML: `noDuplicateMapKeys`, `noYamlBooleanKeys`, `noYamlEmptyMapKeys`, `noYamlEmptyMapValues` and `noYamlEmptySequenceEntries` (see below).
+    - Convex: `noConvexCollectInQuery`, `noConvexDuplicateIndexes`, `noConvexOldRegisteredFunctionSyntax`, `noConvexProcessEnv`, `noConvexQueryFilter`, `noConvexTimeOrRandomInQueries`, `noConvexTopOfHourCrons`, `noConvexWrongRuntimeImports`, `useConvexAccessControl`, `useConvexArgsValidator` and `useConvexExplicitTableIds`.
+    - Test runners: `noExpectToHaveBeenCalledOnce`, `noReturnInTest`, `noTestGlobals`, `noTestHooks`, `useCalledWith`, `useDescribeFunctionTitle`, `useExpectEqualityMatcher`, `useExpectToHaveBeenCalled`, `useExpectToHaveBeenCalledTimes`, `useExpectToHaveLength`, `useExpectToStrictEqual`, `useSpyOn` and `useTopLevelDescribe`.
+    - TanStack Query: `noTanstackQueryUnstableDeps`, `useTanstackQueryExhaustiveDependencies`, `useTanstackQueryMutationPropertyOrder` and `useTanstackQueryQueryOptions`.
+    - Other frameworks:
+      - Tailwind: `noTailwindConflictingClasses`, `noTailwindLegacyImportant` and `noTailwindRestrictedClasses`;
+      - Drizzle: `noDrizzleDbObjectInsideTransaction`;
+      - React: `noReactDirectStateMutation`;
+      - Biome plugin code: `useBiomeKindSets` and `useBiomeTopLevelTypes`.
+  
+    Worth knowing before you upgrade:
+    - Like the other framework rules in these presets, the new Convex, test, TanStack Query, Tailwind, Drizzle, and React rules run whether or not you depend on that framework.
+    - `noDrizzleDbObjectInsideTransaction`, `noExcessiveSelectorComplexity`, and `noTailwindRestrictedClasses` report nothing until you configure them.
+    - `noTestGlobals` checks Vitest's `vi` when `vitest` is declared, and Jest's `jest` otherwise.
+    - `noOuterScopeInIsolatedFunctions` and `noPlaywrightUnsafeReferences` both report a `page.evaluate()` callback that closes over a module constant, in both presets.
+    - In `.js` files, `noDynamicRequire` and `useTopLevelRequire` report `require()` calls that `noCommonJs` already reports. In `.cjs` files, they are the only reports.
+    - `noDuplicateExports` reports a local export that overrides a name brought in by `export *`, as Biome documents.
+  - **25 of them are relaxed in `react-balanced`**. The other 83 stay at `warn`.
+    - `noArrayReduce` → **off**: it reports every `reduce()` whose callback does more than one arithmetic, comparison, or bitwise operation, so grouping and object-building reducers are reported too.
+    - `noBreakInNestedLoop` → **off**: it reports `break` in a nested loop, and in a `switch` inside a loop.
+    - `noConvexTopOfHourCrons` → **off**: it reports any `.cron()` schedule at minute 0, such as `Deno.cron()`'s, not only Convex's.
+    - `noDisabledAttribute` → **off**: by its own account, it is an opinionated usability rule, not a WCAG requirement.
+    - `noImmediateMutation` → **off**: it reports filling a collection in the statement after its creation, and assigning a variable right after declaring it.
+    - `noMixedReturns` → **off**: it reports a `useEffect()` callback that returns a cleanup function on only some paths.
+    - `noTailwindLegacyImportant` → **off**: see the next item.
+    - `noTestGlobals` → **off**: it reports test APIs used as globals, which Jest provides by default and Vitest provides with `globals: true`.
+    - `noTestHooks` → **off**: it reports every `beforeAll`, `beforeEach`, `afterEach`, and `afterAll`.
+    - `noYamlEmptyMapValues` → **off**: GitHub Actions triggers such as `pull_request:` are empty by convention.
+    - `useAwaitInsteadOfThen` → **off**: promise chains are a style choice.
+    - `useCalledWith` → **off**: it reports every `toHaveBeenCalled()`, including where a test doesn't care about the arguments.
+    - `useCatchErrorName` → **off**: it requires one name, `error`, for every caught error.
+    - `useConsistentBooleanName` → **off**: it requires a prefix such as `is` or `has` on every boolean.
+    - `useConsistentBooleanProps` → **off**: `noImplicitBoolean` already reports `<Foo bar />`.
+    - `useConsistentDefaultExportStyle` → **off**: it prescribes how a default export is written, while balanced allows default exports.
+    - `useConvexArgsValidator` → **off**: it reports every `query()`, `mutation()`, and `action()` call without an `args` validator, wherever it is imported from, such as MobX's `action()`.
+    - `useConvexExplicitTableIds` → **off**: it reports `get()`, `patch()`, and `delete()` called with only an ID on any `ctx.db`, such as a Koa handler's database.
+    - `useDescribeFunctionTitle` → **off**: it requires the imported function itself, not its name, as a suite title.
+    - `useEarlyContinue` → **off**: it rewrites a loop body that ends in an `if` into an early `continue`, which is a style choice.
+    - `useExpectToStrictEqual` → **off**: it reports every `toEqual()`.
+    - `useTanstackQueryQueryOptions` → **off**: it requires `queryOptions()` around every query's options.
+    - `useTopLevelDescribe` → **off**: it requires every test and hook inside a `describe` block.
+    - `noUnsafeMemberAccess` → **info**: every untyped value, such as the result of `JSON.parse()`, is `any`.
+    - `useSetHas` → **info**: at its default `minimumItems: 0`, it reports a two-item lookup array, where a `Set` gains nothing. `info` is Biome's own default for it.
+  - **Watch `noTailwindLegacyImportant` in `react-strict`.** Its fix is marked safe, so `biome check --write` applies it. It rewrites `!flex` and `hover:!bg-red-500` to Tailwind v4's `flex!` and `hover:bg-red-500!`, even when `tailwindcss` 3 is declared. Tailwind v3 generates no style for the rewritten classes, so they are lost. Unless you use Tailwind v4, turn it off by category: `"nursery": { "noTailwindLegacyImportant": "off" }`.
+  - **More caveats in `react-strict`**, each turned off in `react-balanced`:
+    - Four pairs report the same code twice. Turn either rule of a pair off by name:
+      - `useConsistentBooleanProps` and `noImplicitBoolean`, on `<Foo bar />`;
+      - `noUselessNestedTernary` and `noNestedTernary`, on a nested ternary that can merge;
+      - `noExpectToHaveBeenCalledOnce` and `useCalledWith`, on `toHaveBeenCalledOnce()`. `toHaveBeenCalledTimes(1)` satisfies both;
+      - `useConsistentDefaultExportStyle` and `noDefaultExport`, on a default export.
+    - `noYamlEmptyMapValues` reports GitHub Actions triggers such as `pull_request:`, and Compose named volumes such as `db-data:`.
+    - `noMixedReturns` reports the common `useEffect()` callback that returns a cleanup function on only some paths.
+    - The test rules read every test file:
+      - in a project whose runner provides globals, `noTestGlobals` reports each `describe`, `it`, and `expect`;
+      - `noTestGlobals` and `noTestHooks` also report Cypress specs;
+      - `useTopLevelDescribe` also reports Playwright and `bun:test` files, and `useExpectToStrictEqual` reports Playwright's `toEqual()`.
+    - Three Convex rules match code that has nothing to do with Convex:
+      - `useConvexArgsValidator` reports MobX's `action()`;
+      - `useConvexExplicitTableIds` reports `ctx.db.get(id)` in a Koa handler;
+      - `noConvexTopOfHourCrons` reports `Deno.cron()` schedules at minute 0.
+  - **YAML rules are now in scope.** Biome already lints and formats YAML files for every preset. Five YAML rules are listed:
+    - `noDuplicateMapKeys`: two keys with the same name in one map;
+    - `noYamlEmptyMapKeys`;
+    - `noYamlEmptySequenceEntries`: an empty list item;
+    - `noYamlBooleanKeys`: a boolean such as `true` used as a key. GitHub Actions' `on:` is not one;
+    - `noYamlEmptyMapValues`, off in `react-balanced` for the reason above.
+  - **Excluded: 15 new rules** (all nursery). 13 serve only Vue, `noSvelteAsyncStore` only Svelte, and `noAstroComponentDefaultExport` only Astro. These presets exclude those frameworks' rules. The new `github` domain declares no rules yet.
+  - **Counts.** `react-strict` and `react-balanced` go from 383 to 491 explicit rules (nursery 155 → 263), and balanced relaxations go from 43 to 68. Every new rule is in `nursery`, so the `-stable` variants keep their 228 rules and the 15 relaxations `react-balanced-stable` applies.
+  - **Inherited from Biome, through the formatter and parser, so every preset.**
+    - JavaScript and TypeScript:
+      - a type alias breaks across lines only when it exceeds the line width;
+      - logical chains flatten in a single pass;
+      - `import.defer` and `import.source` no longer crash the parser.
+    - CSS and SCSS:
+      - functional pseudo-class arguments in nested selectors are no longer double-indented;
+      - a comment before an SCSS map entry no longer over-indents it;
+      - two parser crashes are fixed.
+    - Embedded CSS, because these presets enable embedded snippets:
+      - styled-components templates written with `.attrs()` are now detected, so Biome formats and lints CSS it used to skip;
+      - `&quot;` in an HTML `style` attribute reads as a quote.
+    - HTML, because these presets enable full HTML support:
+      - whitespace in static `class` values collapses, and valid `style` attributes are formatted as CSS;
+      - several comment and line-break fixes;
+      - `<script>` and `<style>` blocks in languages Biome doesn't support, such as Less or CoffeeScript, are left unchanged.
+    - Svelte parses more syntax: `{@const}` with a type annotation, `<script generics>`, typed `{#snippet}` parameters, and `{#each}` keys.
+    - Astro: comment-only expressions and a `<!doctype html>` after other top-level elements now parse.
+    - Markdown:
+      - list-item content indents by `indentWidth`, which is 2 in these presets;
+      - about ten fixes for blockquotes, tables, emphasis, task lists, and code blocks in lists;
+      - the parser no longer hangs on a quote line that holds only spaces.
+    - Files:
+      - `.editorconfig` sections with numeric-range globs now apply, because these presets set `useEditorconfig`;
+      - ignore files are matched more faithfully, because these presets use them: `.gitignore` and `.ignore` combine, nested files take precedence, and symlinked and stdin paths match;
+      - symlinks inside `node_modules` are no longer followed;
+      - folder patterns in your own `formatter.includes` now exclude what they name.
+    - CLI:
+      - a missing path is reported as a file-system error with a specific `fs/*` category;
+      - the JUnit reporter includes formatting diagnostics.
+  - **Inherited from Biome, through recommended rules, so every preset.**
+    - In Astro files:
+      - React, React Native, and Next.js rules no longer report template expressions;
+      - `noUndeclaredVariables`, the unused-variable rules, `useImportType`, `useConst`, `noVar`, `useValidAriaValues`, `useHeadingContent`, and the tabindex rules understand Astro's scopes and attributes.
+    - Fewer or different reports from: `noUnreachableSuper`, `noUnknownUnit`, `noSwitchDeclarations`, `noDuplicateProperties`, `noDuplicateCustomProperties`, `noMissingVarFunction`, `noUnknownTypeSelector`, `useMathMinMax`, `noUselessThisAlias`, `noDescendingSpecificity`, `useDomNodeTextContent`, `noMisleadingCharacterClass`, `noDuplicateObjectKeys`, and `noDuplicateClassMembers`.
+    - Safer fixes from: `noDistractingElements`, `useArrowFunction`, `useArrayLiterals`, `useImportType`, `useLiteralKeys`, `noUselessUndefinedInitialization`, and `useExponentiationOperator`.
+    - Where the framework is detected: fixes to `noVueDuplicateKeys`, `noIdenticalTestTitle`, `noComponentHookFactories`, and `usePlaywrightValidDescribeCallback`.
+    - `recommended` and `react-recommended` only: `noStaticElementInteractions` no longer reports elements that Vue renders as components. The other presets turn it off.
+  - **Inherited from Biome, through opt-in rules these presets list.**
+    - `react-strict`, `react-balanced`, and both `-stable` variants:
+      - sharper type inference for every type-aware rule, `noUnnecessaryConditions` included: narrowing after checks, overloads, conditional types, and `Promise`'s static methods;
+      - more reports from `noUselessStringConcat`, from `noDuplicateSelectors`, and from `useWhile`, which now reports `for (;;)`;
+      - fewer from `noUndeclaredDependencies`, on imports resolved through TypeScript's `paths`, and from `noUnnecessaryConditions`, `noUnusedExpressions`, `noUntrustedLicenses`, `useNamedCaptureGroup`, and `useErrorCause`;
+      - `useBaseline` uses newer Baseline data;
+      - safer fixes from `useUnicodeRegex`, `noProcessGlobal`, `useUnifiedTypeSignatures`, `useNumberNamespace`, `noConsole`, and `useObjectSpread`;
+      - `useThisInClassMethods` recognizes `this` in parameter defaults, and `useFilenamingConvention` reports an HTML, Vue, Svelte, or Astro file name once.
+    - `react-strict` and `react-balanced` only:
+      - fixes to `useNullishCoalescing`, `noFloatingPromises`, `noMisusedPromises`, `noUselessAssignment`, `noUnsafePlusOperands`, `noUnusedClasses`, `noUndeclaredCustomProperties`, `useTanstackQueryExhaustiveDependencies`, and `useRegexpExec`;
+      - the array rules agree on which values are not arrays;
+      - `noRestrictedDependencies` knows more replacements;
+      - the Tailwind rules no longer make Biome scan the whole project. If you set `tailwind.stylesheet`, a missing, external, or force-ignored stylesheet is now an error.
+
 ## 1.22.0
 
 ### Minor Changes
