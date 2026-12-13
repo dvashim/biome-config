@@ -1,5 +1,5 @@
 {
-  "biomeVersion": "2.6.6",
+  "biomeVersion": "2.6.11",
   "rules": {
     "noAccessKey": {
       "category": "a11y",
@@ -43,6 +43,13 @@
       "languages": ["jsx"],
       "recommended": true
     },
+    "noAmd": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noApproximativeNumericConstant": {
       "category": "suspicious",
       "defaultSeverity": "warn",
@@ -78,6 +85,13 @@
       "languages": ["jsx"],
       "recommended": true
     },
+    "noArrayDelete": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["types"],
+      "languages": ["ts"],
+      "recommended": false
+    },
     "noArrayForEach": {
       "category": "nursery",
       "defaultSeverity": "warn",
@@ -99,6 +113,13 @@
       "languages": ["cjs", "js"],
       "recommended": true
     },
+    "noArrayReduce": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noArraySortForMinMax": {
       "category": "nursery",
       "defaultSeverity": "warn",
@@ -112,6 +133,13 @@
       "domains": [],
       "languages": ["ts"],
       "recommended": true
+    },
+    "noAstroComponentDefaultExport": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["astro"],
+      "languages": ["astro"],
+      "recommended": false
     },
     "noAstroConflictingSetDirectives": {
       "category": "nursery",
@@ -130,6 +158,13 @@
     "noAsyncPromiseExecutor": {
       "category": "suspicious",
       "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
+    "noAsyncPromiseFinally": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
       "domains": [],
       "languages": ["js"],
       "recommended": true
@@ -211,11 +246,32 @@
       "languages": ["js", "ts"],
       "recommended": true
     },
+    "noBreakInNestedLoop": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noBufferConstructor": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noBunModules": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": [],
       "languages": ["js", "ts"],
+      "recommended": false
+    },
+    "noCanvasToImage": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
       "recommended": false
     },
     "noCatchAssign": {
@@ -245,6 +301,13 @@
       "domains": [],
       "languages": ["js"],
       "recommended": true
+    },
+    "noCollectionBracketAccess": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
     },
     "noCommaOperator": {
       "category": "complexity",
@@ -287,6 +350,13 @@
       "domains": ["test"],
       "languages": ["js"],
       "recommended": false
+    },
+    "noConfusingArraySplice": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
     },
     "noConfusingLabels": {
       "category": "suspicious",
@@ -379,6 +449,62 @@
       "languages": ["js"],
       "recommended": true
     },
+    "noConvexCollectInQuery": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noConvexDuplicateIndexes": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noConvexOldRegisteredFunctionSyntax": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noConvexProcessEnv": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["json", "ts"],
+      "recommended": false
+    },
+    "noConvexQueryFilter": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noConvexTimeOrRandomInQueries": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noConvexTopOfHourCrons": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noConvexWrongRuntimeImports": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex", "project"],
+      "languages": ["ts"],
+      "recommended": false
+    },
     "noDangerouslySetInnerHtml": {
       "category": "security",
       "defaultSeverity": "error",
@@ -442,6 +568,13 @@
       "languages": ["css"],
       "recommended": true
     },
+    "noDisabledAttribute": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["jsx"],
+      "recommended": false
+    },
     "noDistractingElements": {
       "category": "a11y",
       "defaultSeverity": "error",
@@ -490,6 +623,13 @@
       "domains": [],
       "languages": ["js", "json"],
       "recommended": true
+    },
+    "noDrizzleDbObjectInsideTransaction": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["drizzle"],
+      "languages": ["js"],
+      "recommended": false
     },
     "noDrizzleDeleteWithoutWhere": {
       "category": "suspicious",
@@ -582,6 +722,13 @@
       "languages": ["ts"],
       "recommended": true
     },
+    "noDuplicateExports": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["project"],
+      "languages": ["js", "ts"],
+      "recommended": false
+    },
     "noDuplicateFieldDefinitionNames": {
       "category": "correctness",
       "defaultSeverity": "error",
@@ -608,6 +755,13 @@
       "defaultSeverity": "warn",
       "domains": [],
       "languages": ["graphql"],
+      "recommended": false
+    },
+    "noDuplicateIfBranches": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
       "recommended": false
     },
     "noDuplicateInputFieldNames": {
@@ -673,6 +827,13 @@
       "languages": ["js"],
       "recommended": false
     },
+    "noDuplicateTypeConstituents": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": true
+    },
     "noDuplicateVariableNames": {
       "category": "correctness",
       "defaultSeverity": "error",
@@ -693,6 +854,13 @@
       "domains": [],
       "languages": ["js"],
       "recommended": true
+    },
+    "noDynamicRequire": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
     },
     "noEagerArrayMethodsInLoops": {
       "category": "nursery",
@@ -841,10 +1009,24 @@
       "languages": ["css"],
       "recommended": false
     },
+    "noExcessiveSelectorComplexity": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["css"],
+      "recommended": false
+    },
     "noExcessiveStatementsPerFunction": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noExpectToHaveBeenCalledOnce": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
       "languages": ["js"],
       "recommended": false
     },
@@ -1023,6 +1205,13 @@
       "languages": ["jsx"],
       "recommended": false
     },
+    "noImmediateMutation": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noImplicitAnyLet": {
       "category": "suspicious",
       "defaultSeverity": "error",
@@ -1135,6 +1324,13 @@
       "languages": ["css"],
       "recommended": true
     },
+    "noInvalidFetchOptions": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
     "noInvalidFileInputAccept": {
       "category": "nursery",
       "defaultSeverity": "error",
@@ -1191,6 +1387,13 @@
       "languages": ["js"],
       "recommended": true
     },
+    "noJasmineGlobals": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noJsonUnsafeValues": {
       "category": "nursery",
       "defaultSeverity": "warn",
@@ -1245,6 +1448,13 @@
       "defaultSeverity": "error",
       "domains": [],
       "languages": ["jsx"],
+      "recommended": true
+    },
+    "noLateCurrentTargetAccess": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
       "recommended": true
     },
     "noLateEventControl": {
@@ -1373,6 +1583,20 @@
       "languages": ["js"],
       "recommended": false
     },
+    "noMisusedSpread": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["types"],
+      "languages": ["ts"],
+      "recommended": false
+    },
+    "noMixedReturns": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noMultiAssign": {
       "category": "style",
       "defaultSeverity": "info",
@@ -1382,6 +1606,13 @@
     },
     "noMultilineString": {
       "category": "style",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noMutableExports": {
+      "category": "nursery",
       "defaultSeverity": "info",
       "domains": [],
       "languages": ["js"],
@@ -1407,6 +1638,13 @@
       "domains": [],
       "languages": ["js"],
       "recommended": true
+    },
+    "noNegatedComparison": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
     },
     "noNegationElse": {
       "category": "style",
@@ -1452,6 +1690,13 @@
     },
     "noNestedTernary": {
       "category": "style",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noNewArray": {
+      "category": "nursery",
       "defaultSeverity": "info",
       "domains": [],
       "languages": ["js"],
@@ -1582,6 +1827,13 @@
       "domains": [],
       "languages": ["js"],
       "recommended": true
+    },
+    "noOuterScopeInIsolatedFunctions": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
     },
     "noParameterAssign": {
       "category": "style",
@@ -1779,6 +2031,13 @@
       "languages": ["js"],
       "recommended": false
     },
+    "noReactDirectStateMutation": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["react"],
+      "languages": ["jsx"],
+      "recommended": false
+    },
     "noReactForwardRef": {
       "category": "suspicious",
       "defaultSeverity": "warn",
@@ -1863,6 +2122,13 @@
       "languages": ["jsx"],
       "recommended": true
     },
+    "noRedundantTypeConstituents": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": true
+    },
     "noRedundantUseStrict": {
       "category": "suspicious",
       "defaultSeverity": "warn",
@@ -1940,6 +2206,13 @@
       "languages": ["js"],
       "recommended": true
     },
+    "noReturnInTest": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noRootType": {
       "category": "style",
       "defaultSeverity": "info",
@@ -1952,6 +2225,20 @@
       "defaultSeverity": "error",
       "domains": [],
       "languages": ["js", "jsx"],
+      "recommended": true
+    },
+    "noScssDeprecatedColorFunctions": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["scss"],
+      "recommended": false
+    },
+    "noScssNullComparison": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["scss"],
       "recommended": true
     },
     "noSecrets": {
@@ -2115,6 +2402,13 @@
       "languages": ["svelte"],
       "recommended": false
     },
+    "noSvelteAsyncStore": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["svelte"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noSvelteAtDebugTags": {
       "category": "nursery",
       "defaultSeverity": "info",
@@ -2234,6 +2528,20 @@
       "languages": ["jsx"],
       "recommended": false
     },
+    "noTailwindConflictingClasses": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["tailwind"],
+      "languages": ["jsx"],
+      "recommended": false
+    },
+    "noTailwindLegacyImportant": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["tailwind"],
+      "languages": ["jsx"],
+      "recommended": false
+    },
     "noTailwindLegacyUtilities": {
       "category": "nursery",
       "defaultSeverity": "warn",
@@ -2244,7 +2552,14 @@
     "noTailwindRawColors": {
       "category": "nursery",
       "defaultSeverity": "info",
-      "domains": ["project", "tailwind"],
+      "domains": ["tailwind"],
+      "languages": ["jsx"],
+      "recommended": false
+    },
+    "noTailwindRestrictedClasses": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["tailwind"],
       "languages": ["jsx"],
       "recommended": false
     },
@@ -2260,6 +2575,13 @@
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
       "languages": ["js", "svelte"],
+      "recommended": false
+    },
+    "noTanstackQueryUnstableDeps": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["tanstackQuery"],
+      "languages": ["js"],
       "recommended": false
     },
     "noTanstackQueryVoidQueryFn": {
@@ -2280,6 +2602,20 @@
       "category": "style",
       "defaultSeverity": "info",
       "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noTestGlobals": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noTestHooks": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
       "languages": ["js"],
       "recommended": false
     },
@@ -2310,6 +2646,13 @@
       "domains": [],
       "languages": ["json"],
       "recommended": false
+    },
+    "noTripleSlashReference": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": true
     },
     "noTsIgnore": {
       "category": "suspicious",
@@ -2366,6 +2709,13 @@
       "domains": [],
       "languages": ["js"],
       "recommended": true
+    },
+    "noUnknownAtRuleDescriptor": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["css"],
+      "recommended": false
     },
     "noUnknownAtRules": {
       "category": "suspicious",
@@ -2493,6 +2843,13 @@
       "languages": ["js"],
       "recommended": false
     },
+    "noUnresolvedDefaultImport": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["project"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noUnresolvedImports": {
       "category": "correctness",
       "defaultSeverity": "error",
@@ -2521,6 +2878,13 @@
       "languages": ["jsx"],
       "recommended": true
     },
+    "noUnsafeMemberAccess": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["types"],
+      "languages": ["ts"],
+      "recommended": false
+    },
     "noUnsafeNegation": {
       "category": "suspicious",
       "defaultSeverity": "error",
@@ -2547,6 +2911,13 @@
       "defaultSeverity": "info",
       "domains": ["types"],
       "languages": ["ts"],
+      "recommended": false
+    },
+    "noUnsafeSqliteInterpolation": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
       "recommended": false
     },
     "noUnsafeTypeAssertion": {
@@ -2654,6 +3025,13 @@
       "languages": ["js"],
       "recommended": false
     },
+    "noUselessBind": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "noUselessCall": {
       "category": "nursery",
       "defaultSeverity": "info",
@@ -2696,6 +3074,13 @@
       "languages": ["js"],
       "recommended": true
     },
+    "noUselessDefaultAssignment": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["types"],
+      "languages": ["ts"],
+      "recommended": false
+    },
     "noUselessElse": {
       "category": "style",
       "defaultSeverity": "info",
@@ -2722,6 +3107,13 @@
       "defaultSeverity": "warn",
       "domains": [],
       "languages": ["js", "jsx"],
+      "recommended": true
+    },
+    "noUselessFallbackInSpread": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
       "recommended": true
     },
     "noUselessFragments": {
@@ -2752,10 +3144,38 @@
       "languages": ["js"],
       "recommended": true
     },
+    "noUselessNestedTernary": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
+    "noUselessParameterPropertyAssignment": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": false
+    },
+    "noUselessQualifier": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": false
+    },
     "noUselessRecursion": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noUselessReExportAll": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["project"],
       "languages": ["js"],
       "recommended": false
     },
@@ -2780,9 +3200,23 @@
       "languages": ["js", "ts"],
       "recommended": false
     },
+    "noUselessSetConstruction": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js", "ts"],
+      "recommended": true
+    },
     "noUselessSplice": {
       "category": "nursery",
       "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
+    "noUselessSpread": {
+      "category": "nursery",
+      "defaultSeverity": "info",
       "domains": [],
       "languages": ["js"],
       "recommended": true
@@ -2899,6 +3333,13 @@
       "languages": ["vue"],
       "recommended": false
     },
+    "noVueAsyncComputed": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["js", "vue"],
+      "recommended": false
+    },
     "noVueBooleanDefault": {
       "category": "nursery",
       "defaultSeverity": "warn",
@@ -2920,11 +3361,32 @@
       "languages": ["vue"],
       "recommended": false
     },
+    "noVueComputedPropertyCall": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "noVueContentOutsideBlock": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
     "noVueDataObjectDeclaration": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js"],
+      "recommended": false
+    },
+    "noVueDefineModelDefault": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["vue"],
+      "languages": ["vue"],
       "recommended": false
     },
     "noVueDeprecatedConfigKeyCodes": {
@@ -2953,6 +3415,13 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js", "vue"],
+      "recommended": false
+    },
+    "noVueDeprecatedFilter": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["vue"],
       "recommended": false
     },
     "noVueDeprecatedFunctionalTemplate": {
@@ -3039,6 +3508,13 @@
       "languages": ["vue"],
       "recommended": false
     },
+    "noVueDeprecatedVIs": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
     "noVueDeprecatedVOnNativeModifier": {
       "category": "nursery",
       "defaultSeverity": "error",
@@ -3053,9 +3529,30 @@
       "languages": ["vue"],
       "recommended": false
     },
+    "noVueDuplicateVElseIf": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
     "noVueExcessiveProps": {
       "category": "nursery",
       "defaultSeverity": "info",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
+    "noVueExportInScriptSetup": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
+    "noVueExposeAfterAwait": {
+      "category": "nursery",
+      "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
       "recommended": false
@@ -3109,6 +3606,13 @@
       "languages": ["js", "vue"],
       "recommended": false
     },
+    "noVueNegationElse": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
     "noVueOptionsApi": {
       "category": "style",
       "defaultSeverity": "info",
@@ -3152,6 +3656,13 @@
       "recommended": false
     },
     "noVueRestrictedCallAfterAwait": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
+    "noVueRestrictedComponentOptions": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
@@ -3354,6 +3865,27 @@
       "languages": ["yaml"],
       "recommended": true
     },
+    "noYamlEmptyMapKeys": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["yaml"],
+      "recommended": true
+    },
+    "noYamlEmptyMapValues": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["yaml"],
+      "recommended": true
+    },
+    "noYamlEmptySequenceEntries": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["yaml"],
+      "recommended": true
+    },
     "noYodaExpression": {
       "category": "style",
       "defaultSeverity": "info",
@@ -3480,9 +4012,23 @@
       "languages": ["js"],
       "recommended": false
     },
+    "useAtomicUpdates": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useAwait": {
       "category": "suspicious",
       "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useAwaitInsteadOfThen": {
+      "category": "nursery",
+      "defaultSeverity": "info",
       "domains": [],
       "languages": ["js"],
       "recommended": false
@@ -3522,6 +4068,20 @@
       "languages": ["json"],
       "recommended": true
     },
+    "useBiomeKindSets": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["biomePlugin"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useBiomeTopLevelTypes": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["biomePlugin"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useBlockStatementOverIife": {
       "category": "nursery",
       "defaultSeverity": "info",
@@ -3543,12 +4103,26 @@
       "languages": ["js", "jsx"],
       "recommended": true
     },
+    "useCalledWith": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useCapitalizedConstructors": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": [],
       "languages": ["js"],
       "recommended": true
+    },
+    "useCatchErrorName": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
     },
     "useCollapsedElseIf": {
       "category": "style",
@@ -3592,6 +4166,20 @@
       "languages": ["svelte", "vue"],
       "recommended": false
     },
+    "useConsistentBooleanName": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js", "ts"],
+      "recommended": false
+    },
+    "useConsistentBooleanProps": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["jsx"],
+      "recommended": false
+    },
     "useConsistentBuiltinInstantiation": {
       "category": "style",
       "defaultSeverity": "info",
@@ -3606,6 +4194,13 @@
       "languages": ["jsx"],
       "recommended": false
     },
+    "useConsistentDefaultExportStyle": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useConsistentEnumValueType": {
       "category": "style",
       "defaultSeverity": "info",
@@ -3613,11 +4208,32 @@
       "languages": ["ts"],
       "recommended": false
     },
+    "useConsistentExistenceIndexCheck": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useConsistentFontWeightNotation": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["css"],
+      "recommended": false
+    },
     "useConsistentFunctionStyle": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": [],
       "languages": ["js", "ts"],
+      "recommended": false
+    },
+    "useConsistentGenericConstructors": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["ts"],
       "recommended": false
     },
     "useConsistentGraphqlDescriptions": {
@@ -3633,6 +4249,13 @@
       "domains": [],
       "languages": ["md"],
       "recommended": true
+    },
+    "useConsistentIndexedObjectStyle": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": false
     },
     "useConsistentJsonFileRead": {
       "category": "nursery",
@@ -3683,6 +4306,13 @@
       "languages": ["js"],
       "recommended": false
     },
+    "useConsistentTupleLabels": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["ts"],
+      "recommended": false
+    },
     "useConsistentTypeDefinitions": {
       "category": "style",
       "defaultSeverity": "info",
@@ -3709,6 +4339,34 @@
       "defaultSeverity": "error",
       "domains": [],
       "languages": ["jsx"],
+      "recommended": false
+    },
+    "useConvexAccessControl": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useConvexArgsValidator": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["convex"],
+      "languages": ["js", "ts"],
+      "recommended": false
+    },
+    "useConvexExplicitTableIds": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["convex"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useCustomErrorDefinition": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
       "recommended": false
     },
     "useDateNow": {
@@ -3753,6 +4411,13 @@
       "languages": ["graphql"],
       "recommended": true
     },
+    "useDescribeFunctionTitle": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useDestructuring": {
       "category": "style",
       "defaultSeverity": "info",
@@ -3779,6 +4444,20 @@
       "defaultSeverity": "info",
       "domains": [],
       "languages": ["js"],
+      "recommended": false
+    },
+    "useEarlyContinue": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useElseIf": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js", "ts"],
       "recommended": false
     },
     "useEnumInitializers": {
@@ -3823,7 +4502,42 @@
       "languages": ["js", "ts"],
       "recommended": false
     },
+    "useExpectEqualityMatcher": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useExpectToContain": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useExpectToHaveBeenCalled": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useExpectToHaveBeenCalledTimes": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useExpectToHaveLength": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useExpectToStrictEqual": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["test"],
@@ -3930,6 +4644,20 @@
     },
     "useGetterReturn": {
       "category": "suspicious",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
+    "useGlobalRegexInMatchAll": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
+    "useGlobalRegexInReplaceAll": {
+      "category": "nursery",
       "defaultSeverity": "error",
       "domains": [],
       "languages": ["js"],
@@ -4264,6 +4992,13 @@
       "languages": ["js", "jsx", "ts"],
       "recommended": false
     },
+    "useNegativeIndex": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useNextScriptForGoogleAnalytics": {
       "category": "nursery",
       "defaultSeverity": "warn",
@@ -4369,6 +5104,20 @@
       "languages": ["json"],
       "recommended": true
     },
+    "usePackageJsonValidLicense": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["json"],
+      "recommended": true
+    },
+    "usePackageJsonValidOs": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["json"],
+      "recommended": true
+    },
     "useParseIntRadix": {
       "category": "correctness",
       "defaultSeverity": "info",
@@ -4382,6 +5131,13 @@
       "domains": ["playwright"],
       "languages": ["js"],
       "recommended": false
+    },
+    "usePromiseParamNames": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
     },
     "usePromiseRejectErrors": {
       "category": "nursery",
@@ -4481,6 +5237,13 @@
       "languages": ["ts"],
       "recommended": false
     },
+    "useRegexIgnoreCase": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
     "useRegexLiterals": {
       "category": "complexity",
       "defaultSeverity": "warn",
@@ -4529,6 +5292,20 @@
       "domains": [],
       "languages": ["jsx"],
       "recommended": true
+    },
+    "useSetHas": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useSetMethods": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": [],
+      "languages": ["js", "ts"],
+      "recommended": false
     },
     "useSetSize": {
       "category": "nursery",
@@ -4604,6 +5381,13 @@
       "category": "style",
       "defaultSeverity": "info",
       "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useSpyOn": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
       "languages": ["js"],
       "recommended": false
     },
@@ -4701,7 +5485,7 @@
     "useTailwindSortedClasses": {
       "category": "nursery",
       "defaultSeverity": "info",
-      "domains": ["project", "tailwind"],
+      "domains": ["tailwind"],
       "languages": ["jsx"],
       "recommended": false
     },
@@ -4719,7 +5503,28 @@
       "languages": ["jsx"],
       "recommended": false
     },
+    "useTanstackQueryExhaustiveDependencies": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["tanstackQuery"],
+      "languages": ["js", "ts"],
+      "recommended": false
+    },
     "useTanstackQueryInfiniteQueryPropertyOrder": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["tanstackQuery"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useTanstackQueryMutationPropertyOrder": {
+      "category": "nursery",
+      "defaultSeverity": "warn",
+      "domains": ["tanstackQuery"],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useTanstackQueryQueryOptions": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
@@ -4775,6 +5580,13 @@
       "languages": ["js"],
       "recommended": false
     },
+    "useTopLevelDescribe": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["test"],
+      "languages": ["js"],
+      "recommended": false
+    },
     "useTopLevelHeading": {
       "category": "nursery",
       "defaultSeverity": "info",
@@ -4784,6 +5596,13 @@
     },
     "useTopLevelRegex": {
       "category": "performance",
+      "defaultSeverity": "warn",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": false
+    },
+    "useTopLevelRequire": {
+      "category": "nursery",
       "defaultSeverity": "warn",
       "domains": [],
       "languages": ["js"],
@@ -4859,6 +5678,13 @@
       "languages": ["jsx"],
       "recommended": true
     },
+    "useValidCharacterComparison": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": [],
+      "languages": ["js"],
+      "recommended": true
+    },
     "useValidForDirection": {
       "category": "correctness",
       "defaultSeverity": "error",
@@ -4872,6 +5698,13 @@
       "domains": [],
       "languages": ["jsx"],
       "recommended": true
+    },
+    "useValidNamespaceImports": {
+      "category": "nursery",
+      "defaultSeverity": "error",
+      "domains": ["project"],
+      "languages": ["js"],
+      "recommended": false
     },
     "useValidTestTitle": {
       "category": "nursery",
@@ -4972,6 +5805,13 @@
       "recommended": false
     },
     "useVueConsistentVForDelimiter": {
+      "category": "nursery",
+      "defaultSeverity": "info",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
+    "useVueConsistentVOnHandlerStyle": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
@@ -5086,6 +5926,13 @@
     "useVuePropTypeConstructor": {
       "category": "nursery",
       "defaultSeverity": "error",
+      "domains": ["vue"],
+      "languages": ["vue"],
+      "recommended": false
+    },
+    "useVueRegisteredComponentNameCasing": {
+      "category": "nursery",
+      "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
       "recommended": false

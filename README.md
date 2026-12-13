@@ -22,7 +22,7 @@ Shared [Biome](https://biomejs.dev) configuration presets — a base recommended
 [socket-url]: https://socket.dev/npm/package/@dvashim/biome-config
 
 - **One line to adopt** — `extends` a preset and inherit the formatter, linter, and assist settings together.
-- **A ladder, not a single opinion** — six presets, from Biome's own recommended baseline up to 383 explicitly configured rules.
+- **A ladder, not a single opinion** — six presets, from Biome's own recommended baseline up to 491 explicitly configured rules.
 - **React, Next.js, and React Native** — framework rules are enabled by name, so they apply without relying on domain auto-detection.
 - **Nursery-free `-stable` variants** — the same rule sets minus Biome's experimental rules, for teams that want a surface that will not shift under them.
 - **Plain JSON, no runtime dependencies** — the presets are published as config files; Biome is the only thing installed alongside them.
@@ -45,10 +45,10 @@ Shared [Biome](https://biomejs.dev) configuration presets — a base recommended
 
 | Dependency | Version |
 |---|---|
-| [Biome](https://biomejs.dev) | **2.6.6+** — the release the presets target |
+| [Biome](https://biomejs.dev) | **2.6.11+** — the release the presets target |
 | Node.js | **>= 24** — declared in the package's `engines` |
 
-Biome is not bundled, so install a compatible version yourself. The presets pin their `$schema` to `https://biomejs.dev/schemas/2.6.6/schema.json`; using that same URL in your own `biome.json` matches the presets exactly and silences editor warnings about unknown fields.
+Biome is not bundled, so install a compatible version yourself. The presets pin their `$schema` to `https://biomejs.dev/schemas/2.6.11/schema.json`; using that same URL in your own `biome.json` matches the presets exactly and silences editor warnings about unknown fields.
 
 ## Installation
 
@@ -74,9 +74,9 @@ bun add -d @dvashim/biome-config @biomejs/biome
 |--------|----------------|----------------|---------|
 | [Base recommended](#base-recommended) | `@dvashim/biome-config` | Biome recommended only | — |
 | [React recommended](#react-recommended) | `@dvashim/biome-config/react-recommended` | Biome recommended + React domain | — |
-| [React strict](#react-strict) | `@dvashim/biome-config/react-strict` | 383 | 155 |
+| [React strict](#react-strict) | `@dvashim/biome-config/react-strict` | 491 | 263 |
 | [React strict-stable](#react-strict-stable) | `@dvashim/biome-config/react-strict-stable` | 228 | — |
-| [React balanced](#react-balanced) | `@dvashim/biome-config/react-balanced` | 383, 43 relaxed | 155 |
+| [React balanced](#react-balanced) | `@dvashim/biome-config/react-balanced` | 491, 68 relaxed | 263 |
 | [React balanced-stable](#react-balanced-stable) | `@dvashim/biome-config/react-balanced-stable` | 228, 15 relaxed | — |
 
 "Explicit rules" counts the entries a preset configures itself; Biome's recommended rules stay active in every preset on top of them. All six share the same [formatter, parser, VCS, and assist defaults](#defaults).
@@ -92,7 +92,7 @@ Add a `biome.json` to your project root and extend a preset. The `extends` path 
 ```jsonc
 // biome.json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@dvashim/biome-config"]
 }
 ```
@@ -230,7 +230,7 @@ Same as base recommended, plus enables the **React domain** (`"react": "recommen
 
 ### React strict
 
-The most opinionated configuration. On top of Biome's recommended rules, it explicitly configures **383 rules** across 8 categories — every in-scope optional and nursery rule, plus deliberate overrides of recommended ones. Every non-recommended rule that applies to JavaScript/TypeScript/JSX, CSS and SCSS, HTML, JSON, or the **React, Next.js, and React Native** domains is explicitly configured. Rules exclusive to GraphQL, Markdown, YAML, or other frameworks (Vue, Solid, Qwik, Svelte, Astro) are intentionally omitted.
+The most opinionated configuration. On top of Biome's recommended rules, it explicitly configures **491 rules** across 8 categories — every in-scope optional and nursery rule, plus deliberate overrides of recommended ones. Every non-recommended rule that applies to JavaScript/TypeScript/JSX, CSS and SCSS, HTML, JSON, YAML, or the **React, Next.js, and React Native** domains is explicitly configured. Rules exclusive to GraphQL, Markdown, or other frameworks (Vue, Solid, Qwik, Svelte, Astro) are intentionally omitted.
 
 - **a11y** (8 rules) — Selectively disables noisy rules (`useButtonType`, `useKeyWithClickEvents`, `useSemanticElements`, `noStaticElementInteractions`, `noNoninteractiveElementToInteractiveRole`) and downgrades `useFocusableInteractive` to `info`, while keeping the rest at recommended defaults. Adds `noAmbiguousAnchorText` (promoted from nursery in Biome 2.5.0) and `noNoninteractiveElementInteractions`.
 
@@ -238,7 +238,7 @@ The most opinionated configuration. On top of Biome's recommended rules, it expl
 
 - **correctness** (31 rules) — Ensures no undeclared variables/dependencies, proper React patterns (`noReactPropAssignments`, `noNestedComponentDefinitions`, `noChildrenProp`, `noRenderReturnValue`), React Hooks correctness (`useExhaustiveDependencies`, `useHookAtTopLevel`, `useJsxKeyInIterable`), Node.js guards (`noNodejsModules`, `noProcessGlobal`, `noGlobalDirnameFilename`), and JSON import attributes. `noUnresolvedImports` is disabled since TypeScript already performs these checks. Also flags duplicate JSX attributes (`noDuplicateAttributes`), unused `new` expressions (`noUnusedInstantiation`), restricted imports/elements (`noPrivateImports`, `noRestrictedElements`), and Next.js issues (`noNextAsyncClientComponent`, `useInlineScriptId`, `noBeforeInteractiveScriptOutsideDocument`). Biome 2.6.0 promoted the React rules `noComponentHookFactories`, `noJsxNamespace`, and `useReactAsyncServerFunction`, and the React Native rules `noReactNativeRawText` and `useReactNativePlatformComponents`, here from nursery.
 
-- **nursery** (155 rules) — Opts into all experimental rules. Highlights include:
+- **nursery** (263 rules) — Opts into all experimental rules. Highlights include:
   - **Errors:** `noMisusedPromises`
   - **Equality:** `noNegationInEqualityCheck` (flags `!foo === bar`, which precedence parses as `(!foo) === bar` — almost always meant as `foo !== bar`)
   - **Promises:** `noFloatingPromises`, `useAwaitThenable`
@@ -252,8 +252,11 @@ The most opinionated configuration. On top of Biome's recommended rules, it expl
   - **React:** `useReactFunctionComponentDefinition`, `useReactCompiler` (runs React Compiler in lint mode and reports components it cannot safely compile; relaxed to `off` in balanced; like the other framework rules here, it runs whether or not `react` is a dependency, skipping files that define no component or hook)
   - **Accessibility:** `noNonScalableViewport` (flags `user-scalable=no` in a viewport meta tag — WCAG 1.4.4), `useControlLabel` (reports a `button` or `menuitem` with no accessible label, in JSX and HTML alike)
   - **TanStack Query:** `useTanstackQueryStableQueryClient` (requires the `QueryClient` to be created once, not on every render), `noTanstackQueryVoidQueryFn` (flags query functions that return no data), `noTanstackQueryRestDestructuring`, `useTanstackQueryInfiniteQueryPropertyOrder` — like the other framework rules here, they run whether or not `@tanstack/react-query` is a dependency, but they match TanStack Query's own imports and `queryFn` option, so Apollo's `useQuery()` is left alone
+  - **Convex:** `noConvexQueryFilter` (flags `.filter()` on a database query), `noConvexTimeOrRandomInQueries` (flags reading the time or generating random values in a query), `useConvexAccessControl` (requires public functions to call an access control function), `noConvexWrongRuntimeImports` (keeps `"use node"` files out of the Convex runtime) — like the other framework rules here, they run whether or not `convex` is a dependency, and most match only Convex's own API, such as `ctx.db.query()` or the `convex/` folder; `useConvexArgsValidator`, `useConvexExplicitTableIds`, and `noConvexTopOfHourCrons` also match MobX's `action()`, a Koa handler's `ctx.db`, and `Deno.cron()`, so they are relaxed to `off` in balanced
+  - **Test assertions:** `useExpectToHaveLength` (prefers `toHaveLength()` to comparing `.length`), `useExpectEqualityMatcher` (prefers an equality matcher to `===` inside `expect()`), `useSpyOn` (prefers `vi.spyOn()` or `jest.spyOn()` to overwriting a property with a mock), `noReturnInTest` — like the other framework rules here, they run whether or not a test runner is a dependency, so they also read `bun:test`, Playwright, and Cypress files; the opinionated ones, such as `noTestHooks` and `useTopLevelDescribe`, are relaxed to `off` in balanced
+  - **YAML:** `noDuplicateMapKeys` (two keys with the same name in one map), `noYamlEmptyMapKeys`, `noYamlEmptySequenceEntries` (an empty list item), and `noYamlBooleanKeys` (a boolean such as `true` used as a key; GitHub Actions' `on:` is not one); `noYamlEmptyMapValues` is relaxed to `off` in balanced, because GitHub Actions triggers such as `pull_request:` are empty by convention
   - **Dependencies:** `noRestrictedDependencies`
-  - **Package manifests:** `usePackageJsonValidEngines` and `usePackageJsonValidCpu` validate the `engines` and `cpu` fields; `usePackageJsonEngines` and `usePackageJsonCpu` require them (relaxed in balanced)
+  - **Package manifests:** `usePackageJsonValidEngines`, `usePackageJsonValidCpu`, `usePackageJsonValidOs`, and `usePackageJsonValidLicense` validate the `engines`, `cpu`, `os`, and `license` fields; `usePackageJsonEngines` and `usePackageJsonCpu` require the first two (relaxed in balanced)
   - **Restrictions:** `noJsRestrictedProperties` (bans specific object/property pairs — reports nothing until you configure its `entries`)
   - **Disabled:** `useExplicitType`
 
@@ -277,7 +280,7 @@ Same as React strict, but **without nursery (experimental) rules** — 228 rules
 
 ### React balanced
 
-Same rule set as strict, with **43 targeted relaxations** to reduce false positives and noise in real-world projects:
+Same rule set as strict, with **68 targeted relaxations** to reduce false positives and noise in real-world projects:
 
 | Category | Rule | Strict | Balanced | Reason |
 |----------|------|--------|----------|--------|
@@ -285,20 +288,42 @@ Same rule set as strict, with **43 targeted relaxations** to reduce false positi
 | complexity | `noImplicitCoercions` | warn | off | Too noisy with `!!value` patterns |
 | complexity | `noUselessReturn` | warn | info | Informational only |
 | nursery | `noArrayForEach` | warn | off | Reports every `forEach` call; `noForEach` already reports those that ignore the index, so balanced keeps that rule alone |
+| nursery | `noArrayReduce` | warn | off | Reports every `reduce()` and `reduceRight()` whose callback is more than one arithmetic, comparison, or bitwise operation, so grouping and object-building reducers too |
+| nursery | `noBreakInNestedLoop` | warn | off | Reports `break` in a nested loop and in a `switch` inside a loop, asking for the inner part to move into a function |
+| nursery | `noConvexTopOfHourCrons` | warn | off | Reports any `.cron()` schedule at minute 0, such as `Deno.cron()`'s, not only Convex's |
 | nursery | `noDanglingUnderscore` | warn | off | Reports `_`-prefixed variables and property access such as `user._id`; the naming convention is the project's choice |
+| nursery | `noDisabledAttribute` | warn | off | Reports `disabled` on form controls and buttons; by its own account an opinionated usability rule, not a WCAG requirement |
 | nursery | `noExcessiveStatementsPerFunction` | warn | off | Its default of ten statements reports an ordinary hook-using component and any `describe` with more than ten tests |
+| nursery | `noImmediateMutation` | warn | off | Reports filling an array, object, `Set`, or `Map` in the statement after its creation, and assigning a variable right after declaring it |
+| nursery | `noMixedReturns` | warn | off | Reports a `useEffect()` callback that returns a cleanup function on only some paths |
 | nursery | `noNull` | warn | off | Reports React's own `return null` and nullable state |
 | nursery | `noPlaywrightNthMethods` | warn | off | Reports `.first()` and `.last()` on any object, such as Cheerio selections and Immutable lists, not only Playwright locators |
 | nursery | `noSyncMethods` | warn | off | Reports React DOM's `flushSync` and every `*Sync` call in scripts and configuration files |
 | nursery | `noTailwindArbitraryValue` | warn | off | Arbitrary values are a deliberate Tailwind escape hatch |
+| nursery | `noTailwindLegacyImportant` | warn | off | Moves Tailwind v3's leading `!` to v4's trailing `!`, which a v3 project does not understand |
 | nursery | `noTailwindLegacyUtilities` | warn | off | Outside Tailwind v4 it reports class names Tailwind once used, such as Bootstrap's `flex-grow-1`, and its safe fix rewrites them |
 | nursery | `noTailwindRawColors` | warn | off | Reports every Tailwind palette color; whether to require design-system color names is the project's choice |
 | nursery | `noTailwindRestyledComponents` | warn | off | Reports every Tailwind appearance utility passed to a component; how components may be restyled is a design-system choice |
+| nursery | `noTestGlobals` | warn | off | Reports test APIs used as globals, which Jest provides by default and Vitest with `globals: true` |
+| nursery | `noTestHooks` | warn | off | Reports every `beforeAll`, `beforeEach`, `afterEach`, and `afterAll` |
 | nursery | `noUndeclaredCustomProperties` | warn | info | Resolves custom properties per file, so tokens declared in another stylesheet are reported as undefined; matches Biome's own default severity |
+| nursery | `noUnsafeMemberAccess` | warn | info | Reports member access on any value typed `any`, such as the result of `JSON.parse()` |
 | nursery | `noUnsafeTypeAssertion` | warn | off | Type assertions are unavoidable in generic and third-party-typed code |
+| nursery | `noYamlEmptyMapValues` | warn | off | Reports GitHub Actions triggers such as `pull_request:` and `workflow_dispatch:`, which are empty by convention |
+| nursery | `useAwaitInsteadOfThen` | warn | off | Reports every `.then()`, `.catch()`, and `.finally()`; promise chains are a style choice |
 | nursery | `useBetterDomTraversing` | warn | info | Stylistic preference over ordinary DOM code, and its fixes are unsafe by the rule's own account |
+| nursery | `useCalledWith` | warn | off | Reports every `toHaveBeenCalled()`, including where a test does not care about the arguments |
+| nursery | `useCatchErrorName` | warn | off | Requires one name, `error`, for every caught error |
+| nursery | `useConsistentBooleanName` | warn | off | Requires a prefix such as `is` or `has` on every boolean; naming conventions are the project's choice |
+| nursery | `useConsistentBooleanProps` | warn | off | Its default `explicit` mode reports `<Foo bar />`, which `noImplicitBoolean` already reports |
+| nursery | `useConsistentDefaultExportStyle` | warn | off | Prescribes how a default export is written, where balanced allows default exports |
 | nursery | `useConsistentFunctionStyle` | warn | off | Its default style reports every function declaration that is not a default export, named-export components included; the style is the project's choice |
+| nursery | `useConvexArgsValidator` | warn | off | Reports every `query()`, `mutation()`, and `action()` call without an `args` validator, wherever it is imported from, such as MobX's `action()` |
+| nursery | `useConvexExplicitTableIds` | warn | off | Reports `get()`, `patch()`, and `delete()` with only an ID on any `ctx.db`, such as a Koa handler's database |
+| nursery | `useDescribeFunctionTitle` | warn | off | Requires an imported function itself, not its name, as a suite title |
+| nursery | `useEarlyContinue` | warn | off | Rewrites a loop body that ends in an `if` into an early `continue`; a style choice |
 | nursery | `useExhaustiveSwitchCases` | warn (requireExplicitCase: true) | warn (default) | Accepts a `default` clause as handling the union members a switch does not list |
+| nursery | `useExpectToStrictEqual` | warn | off | Reports every `toEqual()` |
 | nursery | `useIteratorZip` | warn | off | Suggests `Iterator.zip()`, which Node.js 26 does not provide |
 | nursery | `useLayeredStyles` | warn | off | Reports every style rule and `@import` outside a cascade layer, including in CSS Modules, with no option to exempt |
 | nursery | `useLogicalProperties` | warn | off | Reports every physical property, `width` and `height` included; writing-mode support is the project's choice |
@@ -308,9 +333,12 @@ Same rule set as strict, with **43 targeted relaxations** to reduce false positi
 | nursery | `usePackageJsonEngines` | warn | info | Requires an `engines` field, which a private app's manifest does not need |
 | nursery | `useReactCompiler` | warn | off | Reports components incompatible with React Compiler, which most projects have not adopted |
 | nursery | `useReactNamingConvention` | warn | info | Naming convention for context, id, and ref bindings; fires across an existing codebase on first adoption |
+| nursery | `useSetHas` | warn | info | At its default `minimumItems: 0`, reports a two-item lookup array, where a `Set` gains nothing |
 | nursery | `useStrictBooleanExpressions` | warn | off | Reports every truthiness check on an optional boolean or string; `noLeakedRender` still catches leaked values in JSX |
 | nursery | `useTailwindStaticClassStrings` | warn | off | Reports every class string assembled from fragments, Tailwind or not, such as `'btn-' + variant` |
 | nursery | `useTailwindVariablesShorthand` | warn | off | Suggests Tailwind v4's `bg-(--x)` syntax, and its safe fix rewrites `bg-[var(--x)]` to it |
+| nursery | `useTanstackQueryQueryOptions` | warn | off | Requires `queryOptions()` around every query's options |
+| nursery | `useTopLevelDescribe` | warn | off | Requires every test and hook inside a `describe` block |
 | nursery | `useValidTestTitle` | warn | info | Reports any non-literal title, such as a string variable or `Foo.name`, as not a string, with no option to exempt it |
 | performance | `noBarrelFile` | warn | off | Common pattern in libraries |
 | performance | `noImgElement` | warn | off | Next.js rule; fires on any `<img>` |
@@ -325,13 +353,13 @@ Same rule set as strict, with **43 targeted relaxations** to reduce false positi
 | style | `noNestedTernary` | warn | off | Allows nested ternaries |
 | style | `useNamingConvention` | strictCase: true | strictCase: false | More lenient casing |
 
-> Fifteen of the 43 relaxations live in stable categories, so those 15 apply in `react-balanced-stable` as well. The `noArrayForEach`, `noDanglingUnderscore`, `noExcessiveStatementsPerFunction`, `noNull`, `noPlaywrightNthMethods`, `noSyncMethods`, `noTailwindArbitraryValue`, `noTailwindLegacyUtilities`, `noTailwindRawColors`, `noTailwindRestyledComponents`, `noUndeclaredCustomProperties`, `noUnsafeTypeAssertion`, `useBetterDomTraversing`, `useConsistentFunctionStyle`, `useExhaustiveSwitchCases`, `useIteratorZip`, `useLayeredStyles`, `useLogicalProperties`, `useLowercaseTestTitle`, `useNextScriptForGoogleAnalytics`, `usePackageJsonCpu`, `usePackageJsonEngines`, `useReactCompiler`, `useReactNamingConvention`, `useStrictBooleanExpressions`, `useTailwindStaticClassStrings`, `useTailwindVariablesShorthand`, and `useValidTestTitle` relaxations live in `nursery`, which the `-stable` variants drop entirely.
+> Fifteen of the 68 relaxations live in stable categories, so those 15 apply in `react-balanced-stable` as well. The `noArrayForEach`, `noArrayReduce`, `noBreakInNestedLoop`, `noConvexTopOfHourCrons`, `noDanglingUnderscore`, `noDisabledAttribute`, `noExcessiveStatementsPerFunction`, `noImmediateMutation`, `noMixedReturns`, `noNull`, `noPlaywrightNthMethods`, `noSyncMethods`, `noTailwindArbitraryValue`, `noTailwindLegacyImportant`, `noTailwindLegacyUtilities`, `noTailwindRawColors`, `noTailwindRestyledComponents`, `noTestGlobals`, `noTestHooks`, `noUndeclaredCustomProperties`, `noUnsafeMemberAccess`, `noUnsafeTypeAssertion`, `noYamlEmptyMapValues`, `useAwaitInsteadOfThen`, `useBetterDomTraversing`, `useCalledWith`, `useCatchErrorName`, `useConsistentBooleanName`, `useConsistentBooleanProps`, `useConsistentDefaultExportStyle`, `useConsistentFunctionStyle`, `useConvexArgsValidator`, `useConvexExplicitTableIds`, `useDescribeFunctionTitle`, `useEarlyContinue`, `useExhaustiveSwitchCases`, `useExpectToStrictEqual`, `useIteratorZip`, `useLayeredStyles`, `useLogicalProperties`, `useLowercaseTestTitle`, `useNextScriptForGoogleAnalytics`, `usePackageJsonCpu`, `usePackageJsonEngines`, `useReactCompiler`, `useReactNamingConvention`, `useSetHas`, `useStrictBooleanExpressions`, `useTailwindStaticClassStrings`, `useTailwindVariablesShorthand`, `useTanstackQueryQueryOptions`, `useTopLevelDescribe`, and `useValidTestTitle` relaxations live in `nursery`, which the `-stable` variants drop entirely.
 
 ---
 
 ### React balanced-stable
 
-Same as React balanced, but **without nursery (experimental) rules** — 228 rules, with the 15 stable-category relaxations from the table above still applied (the twenty-eight nursery relaxations drop out with their category).
+Same as React balanced, but **without nursery (experimental) rules** — 228 rules, with the 15 stable-category relaxations from the table above still applied (the fifty-three nursery relaxations drop out with their category).
 
 ## FAQ
 
@@ -342,10 +370,10 @@ Same as React balanced, but **without nursery (experimental) rules** — 228 rul
 
 ### What version of Biome and Node do I need?
 
-These presets are built and tested against **Biome 2.6.6** — the version their `$schema` is pinned to (see [Requirements](#requirements)) — and require **Node.js >= 24**. Biome is not bundled, so install a compatible version yourself:
+These presets are built and tested against **Biome 2.6.11** — the version their `$schema` is pinned to (see [Requirements](#requirements)) — and require **Node.js >= 24**. Biome is not bundled, so install a compatible version yourself:
 
 ```bash
-pnpm add -D @biomejs/biome@^2.6.6
+pnpm add -D @biomejs/biome@^2.6.11
 ```
 
 ### How do I override a rule from the preset?
@@ -354,7 +382,7 @@ Add a `linter.rules` section in your `biome.json`. Local settings merge with and
 
 ```jsonc
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@dvashim/biome-config/react-balanced"],
   "linter": {
     "rules": {
@@ -395,7 +423,7 @@ For exclusions that should not affect Git tracking, use negated patterns in `fil
 
 ```jsonc
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@dvashim/biome-config"],
   "files": {
     "includes": ["**", "!!**/generated", "!!**/coverage"]
