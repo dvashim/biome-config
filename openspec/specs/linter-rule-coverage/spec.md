@@ -7,20 +7,28 @@ TBD - created by archiving change add-missing-optin-rules. Update Purpose after 
 
 ### Requirement: In-scope non-recommended rules are explicitly enabled
 
-The `react-strict` and `react-balanced` presets SHALL explicitly enable every Biome linter rule that both (a) targets `js`, `ts`, `css`, `scss`, `html`, `json`, or `jsonc`, or belongs to the React, Next.js, React Native, `test`, or `project` domains, and (b) is not part of Biome's default `recommended` set of stable rules. Nursery rules are treated as in scope because `recommended: true` does not activate them.
+The `react-strict` and `react-balanced` presets SHALL explicitly enable every Biome linter rule that both (a) targets `js`, `ts`, `css`, `scss`, `html`, `json`, `jsonc`, or `yaml`, or belongs to the React, Next.js, React Native, `test`, or `project` domains, and (b) is not part of Biome's default `recommended` set of stable rules. Nursery rules are treated as in scope because `recommended: true` does not activate them.
 
 Clause (a) is a **disjunction** and SHALL be evaluated as one: a rule qualifies
 through its target language *or* through its domains. The domains named there are
 not an exhaustive list of the domains the presets may carry — Biome declares
 others, including `types`, `playwright`, `drizzle`, `tailwind`, `tanstackQuery`,
-and `turborepo` — so a rule belonging only to an unnamed domain is in scope
-whenever its target language qualifies, and SHALL NOT be treated as out of scope
-on the strength of its domain alone.
+`turborepo`, `convex`, and `biomePlugin` — so a rule belonging only to an unnamed
+domain is in scope whenever its target language qualifies, and SHALL NOT be
+treated as out of scope on the strength of its domain alone.
 
 SCSS is named in clause (a) in its own right. Biome tags SCSS examples separately
 from CSS, so naming CSS alone would leave a rule documented only in SCSS neither in
 scope nor excluded. Biome lints and formats `.scss` files for every consumer of the
 presets, so such a rule SHALL be classified like a CSS rule.
+
+YAML is named in clause (a) because Biome formats and lints `.yaml` and `.yml`
+files for every consumer of the presets — workflow definitions and container and
+workspace configuration among them — whatever framework the consumer uses.
+Excluding YAML would withhold correctness rules, such as those reporting a
+duplicate or empty map key, for files the presets already process. A rule
+documented only in YAML SHALL therefore be classified like a rule in any other
+language clause (a) names.
 
 #### Scenario: Absent in-scope opt-in rule is added
 
@@ -42,6 +50,13 @@ presets, so such a rule SHALL be classified like a CSS rule.
 #### Scenario: Rule documented only in SCSS is in scope
 
 - **WHEN** a non-recommended rule publishes examples only in SCSS and declares no
+  domain
+- **THEN** both presets list it with an explicit severity, and neither the
+  coverage check nor the listed-rule scope check reports it
+
+#### Scenario: Rule documented only in YAML is in scope
+
+- **WHEN** a non-recommended rule publishes examples only in YAML and declares no
   domain
 - **THEN** both presets list it with an explicit severity, and neither the
   coverage check nor the listed-rule scope check reports it
@@ -110,8 +125,8 @@ The presets MAY list a recommended rule when the intent is to override Biome's d
 
 ### Requirement: Out-of-scope rules are excluded
 
-The presets SHALL NOT enumerate GraphQL, Markdown, or YAML language rules, nor
-rules whose only applicable domain is `vue`, `solid`, `qwik`, `svelte`, or `astro`.
+The presets SHALL NOT enumerate GraphQL or Markdown language rules, nor rules
+whose only applicable domain is `vue`, `solid`, `qwik`, `svelte`, or `astro`.
 
 Both exclusions SHALL be derived from the target release's own rule metadata
 rather than from a maintained list. A rule's domains are published directly, so
@@ -120,7 +135,7 @@ automatically to any framework-only domain a later Biome release introduces. A
 rule's target language is published only in its documented examples, each of
 which names the language it is written in; the language exclusion SHALL be
 derived from those, treating a rule as excluded by its language when every example
-it publishes is written in GraphQL, Markdown, or YAML.
+it publishes is written in GraphQL or Markdown.
 
 An example SHALL be read by the fence that opens it. A fence of four or more
 backticks can wrap shorter fences — a Markdown rule's example does whenever it
@@ -201,9 +216,9 @@ the exclusion from the rule lists as a reason to omit it.
 - **THEN** the pass records that those changes reach consumers who have such
   files, and the release notes the change publishes say so
 
-#### Scenario: Markdown or YAML rule is excluded by its published examples
+#### Scenario: Markdown rule is excluded by its published examples
 
-- **WHEN** every example a rule publishes is written in Markdown or YAML
+- **WHEN** every example a rule publishes is written in Markdown
 - **THEN** it is absent from both presets, excluded on the strength of those
   examples without an entry being added to the exclusion ledger
 
