@@ -151,7 +151,7 @@ the exclusion from the rule lists as a reason to omit it.
 - **THEN** the pass records that those changes reach consumers who have such
   files, and the release notes the change publishes say so
 
-#### Scenario: Markdown or YAML rule is excluded by its published examples
+#### Scenario: Markdown rule is excluded by its published examples
 
 - **WHEN** every example a rule publishes is written in Markdown
 - **THEN** it is absent from both presets, excluded on the strength of those
