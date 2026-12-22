@@ -1,16 +1,23 @@
 #!/usr/bin/env node
-import { execFile } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
+import { delimiter, dirname, join, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import {
+  biomeExecutable,
+  type Command,
+  INSTALLED_BIOME,
+  pinnedVersion,
+  type RuleMetadata,
+  readJson,
+  readText,
+  root,
+  run,
+  SNAPSHOT,
+  type Snapshot,
+} from './shared.ts'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-
-const SNAPSHOT = 'audit/rule-metadata.json'
 const TARGET_SOURCE = 'dist/biome.recommended.json'
-const INSTALLED_BIOME = 'node_modules/@biomejs/biome/bin/biome'
 
 /**
  * Keys that sit beside rules without being rules, at both levels the sweep
@@ -21,47 +28,37 @@ const INSTALLED_BIOME = 'node_modules/@biomejs/biome/bin/biome'
  */
 const NON_RULE_KEYS = new Set(['preset', 'recommended'])
 
-const execFileAsync = promisify(execFile)
-
-type RuleMetadata = {
-  category: string
-  defaultSeverity: string
-  recommended: boolean
-  domains: string[]
-  languages: string[]
-}
-
-type Snapshot = {
-  biomeVersion: string
-  rules: Record<string, RuleMetadata>
-}
+const { values: options } = parseArgs({
+  options: {
+    biome: { type: 'string' },
+    check: { default: false, type: 'boolean' },
+  },
+})
 
 function fail(message: string): never {
   console.error(message)
   process.exit(1)
 }
 
-function flag(name: string): string | undefined {
-  const prefix = `--${name}=`
-  const inline = process.argv.find((arg) => arg.startsWith(prefix))
-  if (inline) return inline.slice(prefix.length)
-  const index = process.argv.indexOf(`--${name}`)
-  return index === -1 ? undefined : process.argv[index + 1]
-}
-
 /** The version the presets target, parsed from their pinned `$schema` URL. */
 async function readTargetVersion(): Promise<string> {
-  const text = await readFile(resolve(root, TARGET_SOURCE), 'utf8')
-  const schema = (JSON.parse(text) as { $schema?: string }).$schema ?? ''
-  const match = schema.match(/schemas\/([^/]+)\/schema\.json/)
-  if (!match?.[1]) {
-    fail(`could not parse a Biome version from ${TARGET_SOURCE}: ${schema}`)
+  const { $schema } = await readJson<{ $schema?: string }>(TARGET_SOURCE)
+  const version = pinnedVersion($schema)
+  if (!version) {
+    fail(`could not parse a Biome version from ${TARGET_SOURCE}: ${$schema}`)
   }
-  return match[1]
+  return version
 }
 
-/** How the binary a run sweeps with was obtained, as its output reports it. */
-type Binary = { argv: string[]; source: 'override' | 'installed' | 'fetched' }
+/**
+ * What a run sweeps with, and how it was obtained, as its output reports it.
+ * `packageDir` is the swept release's own package, where one is at hand.
+ */
+type Binary = {
+  argv: Command
+  source: 'override' | 'installed' | 'fetched'
+  packageDir?: string | undefined
+}
 
 /**
  * Biome ships no structured rule-metadata API: `biome explain` prints prose,
@@ -80,68 +77,89 @@ type Binary = { argv: string[]; source: 'override' | 'installed' | 'fetched' }
  * letting an unverified snapshot pass.
  */
 async function resolveBiome(target: string, purpose: string): Promise<Binary> {
-  const override = flag('biome')
-  if (override !== undefined) {
-    const argv = parseCommand(override)
-    const version = await versionOf(argv, `could not run --biome "${override}"`)
+  const installed =
+    (await packageVersion(INSTALLED_BIOME)) === target
+      ? INSTALLED_BIOME
+      : undefined
+
+  if (options.biome !== undefined) {
+    const argv = parseCommand(options.biome)
+    const version = await versionOf(
+      argv,
+      `could not run --biome "${options.biome}"`
+    )
     if (version !== target) {
       fail(
         `--biome runs Biome ${version}, but the presets pin ${target}; `
           + `${SNAPSHOT} describes only the pinned release.`
       )
     }
-    return { argv, source: 'override' }
+    return { argv, packageDir: installed, source: 'override' }
   }
 
-  if ((await readInstalledVersion()) === target) {
-    return { argv: [resolve(root, INSTALLED_BIOME)], source: 'installed' }
+  const packageDir = installed ?? (await fetchPackage(target, purpose))
+  return {
+    argv: [await biomeExecutable(packageDir)],
+    source: installed ? 'installed' : 'fetched',
+    packageDir,
   }
-
-  const argv = ['pnpm', 'dlx', `@biomejs/biome@${target}`]
-  const version = await versionOf(
-    argv,
-    `could not obtain Biome ${target} to ${purpose} ${SNAPSHOT}`
-  )
-  if (version !== target) {
-    fail(`${argv.join(' ')} runs Biome ${version}, not ${target}`)
-  }
-  return { argv, source: 'fetched' }
 }
 
-function parseCommand(text: string): string[] {
-  const [command, ...rest] = text.trim().split(/\s+/)
-  if (!command) fail('--biome was given an empty command')
-  return [command.startsWith('-') ? command : resolveIfLocal(command), ...rest]
-}
-
-function resolveIfLocal(command: string): string {
-  return command.includes('/') ? resolve(root, command) : command
-}
-
-async function runBiome(argv: string[], args: string[]): Promise<string> {
-  const [command, ...prefix] = argv
-  const { stdout } = await execFileAsync(
-    command as string,
-    [...prefix, ...args],
-    {
-      cwd: root,
-      maxBuffer: 1024 * 1024,
-    }
-  )
-  return stdout
-}
-
-/** The version `argv` reports; the run fails with `context` when it cannot say. */
-async function versionOf(argv: string[], context: string): Promise<string> {
-  let stdout: string
+/**
+ * The `@biomejs/biome` package of `version`, fetched and cached by `pnpm dlx`.
+ * `dlx` runs a command with the fetched package's `.bin` directory on its PATH,
+ * and `.bin` sits beside the `@biomejs` scope, which is how the package is found.
+ * The PATH can also name this repository's own `.bin`, hence the version test.
+ */
+async function fetchPackage(version: string, purpose: string): Promise<string> {
+  const context = `could not obtain Biome ${version} to ${purpose} ${SNAPSHOT}`
+  let path: string
   try {
-    stdout = await runBiome(argv, ['--version'])
+    path = await run([
+      'pnpm',
+      'dlx',
+      `--package=@biomejs/biome@${version}`,
+      'node',
+      '-p',
+      'process.env.PATH',
+    ])
   } catch (error) {
     fail(`${context}:\n${reason(error)}`)
   }
-  const match = stdout.match(/(\d+\.\d+\.\d+)/)
-  if (!match?.[1]) fail(`${context}: no version in "${stdout.trim()}"`)
-  return match[1]
+  for (const bin of path.trim().split(delimiter)) {
+    const packageDir = join(dirname(bin), '@biomejs/biome')
+    if ((await packageVersion(packageDir)) === version) return packageDir
+  }
+  fail(`${context}: \`pnpm dlx\` did not provide it`)
+}
+
+/** The version of the package in `packageDir`, or `undefined` when none is there. */
+async function packageVersion(packageDir: string): Promise<string | undefined> {
+  try {
+    const text = await readFile(join(packageDir, 'package.json'), 'utf8')
+    return (JSON.parse(text) as { version: string }).version
+  } catch {
+    return undefined
+  }
+}
+
+function parseCommand(text: string): Command {
+  const [command, ...args] = text.trim().split(/\s+/)
+  if (!command) fail('--biome was given an empty command')
+  return [command.includes('/') ? resolve(root, command) : command, ...args]
+}
+
+/** The version `argv` reports; the run fails with `context` when it cannot say. */
+async function versionOf(argv: Command, context: string): Promise<string> {
+  let stdout: string
+  try {
+    stdout = await run([...argv, '--version'])
+  } catch (error) {
+    fail(`${context}:\n${reason(error)}`)
+  }
+  const version = stdout.match(/\d+\.\d+\.\d+/)?.[0]
+  if (!version) fail(`${context}: no version in "${stdout.trim()}"`)
+  return version
 }
 
 /** The most telling text an `execFile` rejection carries. */
@@ -155,24 +173,16 @@ function reason(error: unknown): string {
 }
 
 /**
- * The rule set for `version`. Read from the installed package when it is the
- * version being swept, otherwise fetched — the published schema and the one
- * inside the package are the same document.
+ * The rule set for `version`, from the schema inside its package, or from the
+ * published copy of the same document when a `--biome` command has no package.
  */
 async function readRuleNames(
   version: string,
-  installed: string | undefined
+  packageDir: string | undefined
 ): Promise<string[]> {
-  const text =
-    version === installed
-      ? await readFile(
-          resolve(
-            root,
-            'node_modules/@biomejs/biome/configuration_schema.json'
-          ),
-          'utf8'
-        )
-      : await fetchSchema(version)
+  const text = packageDir
+    ? await readFile(join(packageDir, 'configuration_schema.json'), 'utf8')
+    : await fetchSchema(version)
   const defs = (JSON.parse(text) as SchemaDocument).$defs
   const categories = Object.entries(defs.Rules?.properties ?? {}).filter(
     ([key]) => !NON_RULE_KEYS.has(key)
@@ -265,6 +275,7 @@ function parseExplain(report: string): RuleMetadata | undefined {
   let defaultSeverity: string | undefined
   let recommended = false
   const domains: string[] = []
+  const recommendedBy: string[] = []
   const languages = new Set<string>()
   let inDomains = false
   let openFence: string | undefined
@@ -284,21 +295,19 @@ function parseExplain(report: string): RuleMetadata | undefined {
 
     const domain = line.match(/^- Name: (.+)$/)
     if (inDomains && domain?.[1]) domains.push(domain[1])
+    if (line === '- The rule is recommended for this domain') {
+      recommendedBy.push(...domains.slice(-1))
+    }
 
-    const fence = line.match(/^(`{3,}|~{3,})(.*)$/)
+    const [, fence, info = ''] = line.match(/^(`{3,}|~{3,})(.*)$/) ?? []
     if (openFence) {
-      if (
-        fence?.[1]?.[0] === openFence[0]
-        && fence[1].length >= openFence.length
-        && fence[2]?.trim() === ''
-      )
-        openFence = undefined
+      // A fence is a run of one character, so this tests character and length.
+      if (fence?.startsWith(openFence) && !info.trim()) openFence = undefined
       continue
     }
-    if (!fence?.[1]) continue
-    openFence = fence[1]
-    const info = fence[2]?.trim().split(/\s/)[0] ?? ''
-    const [language, ...modifiers] = info.split(',')
+    if (!fence) continue
+    openFence = fence
+    const [language, ...modifiers] = info.trim().replace(/\s.*/, '').split(',')
     if (language && /^[a-z]+$/.test(language) && !modifiers.includes('options'))
       languages.add(language)
   }
@@ -314,6 +323,7 @@ function parseExplain(report: string): RuleMetadata | undefined {
     recommended,
     domains: domains.sort(),
     languages: [...languages].sort(),
+    ...(recommendedBy.length > 0 && { recommendedBy: recommendedBy.sort() }),
   }
 }
 
@@ -338,26 +348,28 @@ async function mapWithLimit<T, R>(
   return results
 }
 
-async function sweep(argv: string[], version: string): Promise<Snapshot> {
-  const installed = await readInstalledVersion()
-  const names = await readRuleNames(version, installed)
+async function sweep(biome: Binary, version: string): Promise<Snapshot> {
+  const names = await readRuleNames(version, biome.packageDir)
   const limit = Math.max(1, Math.min(16, availableParallelism() - 2))
 
+  const unread: string[] = []
   const reports = await mapWithLimit(names, limit, async (name) => {
     try {
-      return parseExplain(await runBiome(argv, ['explain', name]))
-    } catch {
+      const report = parseExplain(await run([...biome.argv, 'explain', name]))
+      if (!report)
+        unread.push(`${name}: its report has no category or severity`)
+      return report
+    } catch (error) {
+      unread.push(`${name}: ${reason(error).split('\n')[0]}`)
       return undefined
     }
   })
 
-  const unparsed = names.filter((_, index) => !reports[index])
-  if (unparsed.length > 0) {
+  if (unread.length > 0) {
     fail(
-      `parsed metadata for ${names.length - unparsed.length} of ${names.length} `
-        + `rules. \`biome explain\` did not yield a category and severity for:\n  `
-        + `${unparsed.slice(0, 20).join('\n  ')}`
-        + (unparsed.length > 20 ? `\n  …and ${unparsed.length - 20} more` : '')
+      `\`biome explain\` could not describe ${unread.length} of ${names.length} `
+        + `rules:\n  ${unread.slice(0, 20).join('\n  ')}`
+        + (unread.length > 20 ? `\n  …and ${unread.length - 20} more` : '')
     )
   }
 
@@ -366,19 +378,6 @@ async function sweep(argv: string[], version: string): Promise<Snapshot> {
     rules[name] = reports[index] as RuleMetadata
   }
   return { biomeVersion: version, rules }
-}
-
-/** The installed `@biomejs/biome` version, or `undefined` when none is installed. */
-async function readInstalledVersion(): Promise<string | undefined> {
-  try {
-    const text = await readFile(
-      resolve(root, 'node_modules/@biomejs/biome/package.json'),
-      'utf8'
-    )
-    return (JSON.parse(text) as { version: string }).version
-  } catch {
-    return undefined
-  }
 }
 
 /**
@@ -390,52 +389,42 @@ async function readInstalledVersion(): Promise<string | undefined> {
  * is installed: `--check` compares bytes, so formatting with another version
  * would report that version's formatting differences as drift.
  */
-async function serialize(snapshot: Snapshot, argv: string[]): Promise<string> {
+async function serialize(snapshot: Snapshot, argv: Command): Promise<string> {
   let text = `${JSON.stringify(snapshot, null, 2)}\n`
   // One `--write` pass sorts the outer level and leaves the keys it moved
   // inside each rule for the next pass, so this runs to a fixpoint.
   for (let pass = 0; pass < 5; pass++) {
-    const next = await biomeCheckWrite(argv, text)
+    const next = await run(
+      [...argv, 'check', '--write', `--stdin-file-path=${SNAPSHOT}`],
+      text
+    )
     if (next === text) return text
     text = next
   }
   fail(`${SNAPSHOT} did not converge after 5 \`biome check --write\` passes`)
 }
 
-function biomeCheckWrite(argv: string[], text: string): Promise<string> {
-  const [command, ...prefix] = argv
-  const promise = execFileAsync(
-    command as string,
-    [...prefix, 'check', '--write', `--stdin-file-path=${SNAPSHOT}`],
-    { cwd: root, maxBuffer: 32 * 1024 * 1024 }
-  )
-  promise.child.stdin?.end(text)
-  return promise.then(({ stdout }) => stdout)
-}
-
-const check = process.argv.includes('--check')
 const target = await readTargetVersion()
-const biome = await resolveBiome(target, check ? 'verify' : 'regenerate')
+const biome = await resolveBiome(
+  target,
+  options.check ? 'verify' : 'regenerate'
+)
 const swept = `Biome ${target} (${biome.source})`
 
-const snapshot = await sweep(biome.argv, target)
+const snapshot = await sweep(biome, target)
 const serialized = await serialize(snapshot, biome.argv)
+const ruleCount = Object.keys(snapshot.rules).length
 
-if (check) {
-  const actual = await readFile(resolve(root, SNAPSHOT), 'utf8')
-  if (actual !== serialized) {
+if (options.check) {
+  if ((await readText(SNAPSHOT)) !== serialized) {
     console.error(
       `drift: ${SNAPSHOT} does not match a fresh sweep of ${swept}.`
     )
     console.error('\nRun `pnpm sync-rule-metadata` to regenerate.')
     process.exit(1)
   }
-  console.log(`${SNAPSHOT} matches ${swept} — ${names(snapshot)} rules`)
+  console.log(`${SNAPSHOT} matches ${swept} — ${ruleCount} rules`)
 } else {
   await writeFile(resolve(root, SNAPSHOT), serialized)
-  console.log(`wrote ${SNAPSHOT} — ${names(snapshot)} rules at ${swept}`)
-}
-
-function names(value: Snapshot): number {
-  return Object.keys(value.rules).length
+  console.log(`wrote ${SNAPSHOT} — ${ruleCount} rules at ${swept}`)
 }

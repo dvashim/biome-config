@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="624" viewBox="0 0 800 624" role="img" aria-labelledby="title counts">
+<!-- Drawn by scripts/sync-chart.ts. Run `pnpm sync-chart` instead of editing. -->
+<title id="title">Where each preset's rules come from</title>
+<desc id="counts">Rules on: recommended 218, react-recommended 230, react-balanced-stable 421, react-strict-stable 429, react-balanced 638, react-strict 691.</desc>
+<style>
+text { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; fill: #1f2328 }
+.title { font-size: 18px; font-weight: 600 }
+.name { font-weight: 600 }
+.note { font-size: 13px; fill: #59636e }
+.card { fill: #ffffff; stroke: #d1d9e0 }
+.recommended, .react { color: #257de0 }
+.optional { color: #00b894 }
+.nursery { color: #f47230 }
+.stream { fill: none; stroke: currentColor; stroke-opacity: 0.38 }
+.node { fill: currentColor }
+@media (prefers-color-scheme: dark) {
+  text { fill: #f0f6fc }
+  .note { fill: #9198a1 }
+  .card { fill: #0d1117; stroke: #3d444d }
+  .recommended, .react { color: #338ced }
+  .optional { color: #00a888 }
+  .nursery { color: #e76624 }
+  .stream { stroke-opacity: 0.42 }
+}
+</style>
+<rect class="card" x="0.5" y="0.5" width="799" height="623" rx="10"/>
+<text class="title" x="24" y="40">Where each preset's rules come from</text>
+<text class="note" x="24" y="62">Rule sets on the left flow into the presets that turn them on. Thicker streams carry more rules.</text>
+<path class="stream recommended" d="M160 204.88C378 204.88 378 112.35 596 112.35" stroke-width="32.7"/>
+<path class="stream recommended" d="M160 204.88C378 204.88 378 159.05 596 159.05" stroke-width="32.7"/>
+<path class="stream react" d="M160 280.13C378 280.13 378 176.3 596 176.3" stroke-width="1.8"/>
+<path class="stream recommended" d="M160 204.5C378 204.5 378 207.18 596 207.18" stroke-width="31.95"/>
+<path class="stream react" d="M160 280.13C378 280.13 378 224.05 596 224.05" stroke-width="1.8"/>
+<path class="stream optional" d="M160 353.73C378 353.73 378 239.65 596 239.65" stroke-width="29.4"/>
+<path class="stream recommended" d="M160 204.5C378 204.5 378 284.33 596 284.33" stroke-width="31.95"/>
+<path class="stream react" d="M160 280.13C378 280.13 378 301.2 596 301.2" stroke-width="1.8"/>
+<path class="stream optional" d="M160 354.33C378 354.33 378 317.4 596 317.4" stroke-width="30.6"/>
+<path class="stream recommended" d="M160 204.5C378 204.5 378 362.68 596 362.68" stroke-width="31.95"/>
+<path class="stream react" d="M160 280.13C378 280.13 378 379.55 596 379.55" stroke-width="1.8"/>
+<path class="stream optional" d="M160 353.73C378 353.73 378 395.15 596 395.15" stroke-width="29.4"/>
+<path class="stream nursery" d="M160 444.35C378 444.35 378 426.13 596 426.13" stroke-width="32.55"/>
+<path class="stream recommended" d="M160 204.5C378 204.5 378 472.38 596 472.38" stroke-width="31.95"/>
+<path class="stream react" d="M160 280.13C378 280.13 378 489.25 596 489.25" stroke-width="1.8"/>
+<path class="stream optional" d="M160 354.33C378 354.33 378 505.45 596 505.45" stroke-width="30.6"/>
+<path class="stream nursery" d="M160 447.73C378 447.73 378 540.4 596 540.4" stroke-width="39.3"/>
+<rect class="node recommended" x="150" y="188.53" width="10" height="32.7"/>
+<rect class="node react" x="150" y="279.23" width="10" height="1.8"/>
+<rect class="node optional" x="150" y="339.03" width="10" height="31.05"/>
+<rect class="node nursery" x="150" y="428.08" width="10" height="39.45"/>
+<rect class="node recommended" x="596" y="96" width="10" height="32.7"/>
+<rect class="node recommended" x="596" y="142.7" width="10" height="32.7"/>
+<rect class="node react" x="596" y="175.4" width="10" height="1.8"/>
+<rect class="node recommended" x="596" y="191.2" width="10" height="31.95"/>
+<rect class="node react" x="596" y="223.15" width="10" height="1.8"/>
+<rect class="node optional" x="596" y="224.95" width="10" height="29.4"/>
+<rect class="node recommended" x="596" y="268.35" width="10" height="31.95"/>
+<rect class="node react" x="596" y="300.3" width="10" height="1.8"/>
+<rect class="node optional" x="596" y="302.1" width="10" height="30.6"/>
+<rect class="node recommended" x="596" y="346.7" width="10" height="31.95"/>
+<rect class="node react" x="596" y="378.65" width="10" height="1.8"/>
+<rect class="node optional" x="596" y="380.45" width="10" height="29.4"/>
+<rect class="node nursery" x="596" y="409.85" width="10" height="32.55"/>
+<rect class="node recommended" x="596" y="456.4" width="10" height="31.95"/>
+<rect class="node react" x="596" y="488.35" width="10" height="1.8"/>
+<rect class="node optional" x="596" y="490.15" width="10" height="30.6"/>
+<rect class="node nursery" x="596" y="520.75" width="10" height="39.3"/>
+<text class="name" x="140" y="201.88" text-anchor="end">Recommended</text>
+<text class="note" x="140" y="218.88" text-anchor="end">218 rules</text>
+<text class="name" x="140" y="277.13" text-anchor="end">React</text>
+<text class="note" x="140" y="294.13" text-anchor="end">12 rules</text>
+<text class="name" x="140" y="351.55" text-anchor="end">Optional</text>
+<text class="note" x="140" y="368.55" text-anchor="end">207 rules</text>
+<text class="name" x="140" y="444.8" text-anchor="end">Nursery</text>
+<text class="note" x="140" y="461.8" text-anchor="end">263 experimental</text>
+<text class="name" x="616" y="109.35">recommended</text>
+<text class="note" x="616" y="126.35">218 rules</text>
+<text class="name" x="616" y="156.95">react-recommended</text>
+<text class="note" x="616" y="173.95">230 rules</text>
+<text class="name" x="616" y="219.77">react-balanced-stable</text>
+<text class="note" x="616" y="236.77">421 rules</text>
+<text class="name" x="616" y="297.53">react-strict-stable</text>
+<text class="note" x="616" y="314.53">429 rules</text>
+<text class="name" x="616" y="391.55">react-balanced</text>
+<text class="note" x="616" y="408.55">638 rules</text>
+<text class="name" x="616" y="505.23">react-strict</text>
+<text class="note" x="616" y="522.23">691 rules</text>
+<text class="note" x="24" y="600">Biome 2.6.11. Biome also turns on the recommended rules of frameworks in your dependencies.</text>
+</svg>

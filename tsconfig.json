@@ -1,10 +1,12 @@
 {
   "include": ["scripts"],
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "lib": ["esnext"],
     "module": "nodenext",
     "noEmit": true,
+    "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "strict": true,
     "target": "esnext",

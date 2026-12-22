@@ -1,42 +1,30 @@
-# Biome Configurations
-
-Shared [Biome](https://biomejs.dev) configuration presets — a base recommended config plus a family of React presets (`recommended`, `strict`, `balanced`, and nursery-free `-stable` variants) that you extend in your own `biome.json`.
+# @dvashim/biome-config
 
 [![CI][ci-badge]][ci-url]
 [![npm version][version-badge]][npm-url]
 [![npm downloads][downloads-badge]][npm-url]
 [![license][license-badge]][license-url]
 [![Checked with Biome][biome-badge]][biome-url]
-[![Socket Badge][socket-badge]][socket-url]
+[![Socket security score][socket-badge]][socket-url]
 
-[ci-badge]: https://img.shields.io/github/actions/workflow/status/dvashim/biome-config/check.yml?logo=github&label=CI
-[ci-url]: https://github.com/dvashim/biome-config/actions/workflows/check.yml
-[version-badge]: https://img.shields.io/npm/v/@dvashim/biome-config.svg?logo=npm&color=07c&label=@dvashim/biome-config
-[downloads-badge]: https://img.shields.io/npm/dm/@dvashim/biome-config?logo=npm&color=07c
-[npm-url]: https://www.npmjs.com/package/@dvashim/biome-config
-[license-badge]: https://img.shields.io/npm/l/@dvashim/biome-config?color=07c
-[license-url]: https://github.com/dvashim/biome-config/blob/main/LICENSE
-[biome-badge]: https://img.shields.io/badge/Checked_with-Biome-60a5fa?logo=biome&color=07c&logoColor=fff
-[biome-url]: https://biomejs.dev
-[socket-badge]: https://socket.dev/api/badge/npm/package/@dvashim/biome-config
-[socket-url]: https://socket.dev/npm/package/@dvashim/biome-config
+Shared [Biome](https://biomejs.dev) presets that you extend in your own `biome.json`: a recommended base, plus React presets from lenient to strict.
 
-- **One line to adopt** — `extends` a preset and inherit the formatter, linter, and assist settings together.
-- **A ladder, not a single opinion** — six presets, from Biome's own recommended baseline up to 491 explicitly configured rules.
-- **React, Next.js, and React Native** — framework rules are enabled by name, so they apply without relying on domain auto-detection.
-- **Nursery-free `-stable` variants** — the same rule sets minus Biome's experimental rules, for teams that want a surface that will not shift under them.
-- **Plain JSON, no runtime dependencies** — the presets are published as config files; Biome is the only thing installed alongside them.
-- **Dogfooded** — this repository formats and lints itself with the base preset.
+- **One line to adopt.** Extend a preset to get formatter, linter, and assist settings together.
+- **Pick your strictness.** Six presets, from Biome's own recommended rules up to 491 explicitly configured rules.
+- **React, Next.js, and React Native.** Framework rules are enabled by name, so they don't depend on Biome detecting the framework.
+- **Experimental rules are optional.** The `-stable` presets leave out Biome's nursery rules.
+- **Plain JSON.** No build step and no runtime dependencies.
 
-## Table of Contents
+## Table of contents
 
 - [Requirements](#requirements)
 - [Installation](#installation)
-- [Configurations](#configurations)
 - [Usage](#usage)
+- [Configurations](#configurations)
 - [Defaults](#defaults)
 - [Rules](#rules)
 - [FAQ](#faq)
+- [Troubleshooting](#troubleshooting)
 - [Versioning](#versioning)
 - [Contributing](#contributing)
 - [License](#license)
@@ -45,66 +33,56 @@ Shared [Biome](https://biomejs.dev) configuration presets — a base recommended
 
 | Dependency | Version |
 |---|---|
-| [Biome](https://biomejs.dev) | **2.6.11+** — the release the presets target |
-| Node.js | **>= 24** — declared in the package's `engines` |
+| [Biome](https://biomejs.dev) | **2.6.11+** |
+| Node.js | **>= 24** |
 
-Biome is not bundled, so install a compatible version yourself. The presets pin their `$schema` to `https://biomejs.dev/schemas/2.6.11/schema.json`; using that same URL in your own `biome.json` matches the presets exactly and silences editor warnings about unknown fields.
+The presets turn on Biome's Git integration, so your project also needs a Git repository or a `.gitignore` file. [Without either](#biome-couldnt-find-an-ignore-file), Biome stops with an error.
 
 ## Installation
 
-Install the presets together with Biome as dev dependencies:
+Install the presets together with Biome, which is not bundled:
 
 ```bash
 # npm
-npm install -D @dvashim/biome-config @biomejs/biome
+npm install -D -E @dvashim/biome-config @biomejs/biome
 
 # pnpm
-pnpm add -D @dvashim/biome-config @biomejs/biome
+pnpm add -D -E @dvashim/biome-config @biomejs/biome
 
 # yarn
-yarn add -D @dvashim/biome-config @biomejs/biome
+yarn add -D -E @dvashim/biome-config @biomejs/biome
 
 # bun
-bun add -d @dvashim/biome-config @biomejs/biome
+bun add -D -E @dvashim/biome-config @biomejs/biome
 ```
 
-## Configurations
+`-E` saves exact versions, as [Biome recommends](https://biomejs.dev/internals/versioning/), because even its patch releases can change lint and formatting results.
 
-| Preset | `extends` path | Explicit rules | Nursery |
-|--------|----------------|----------------|---------|
-| [Base recommended](#base-recommended) | `@dvashim/biome-config` | Biome recommended only | — |
-| [React recommended](#react-recommended) | `@dvashim/biome-config/react-recommended` | Biome recommended + React domain | — |
-| [React strict](#react-strict) | `@dvashim/biome-config/react-strict` | 491 | 263 |
-| [React strict-stable](#react-strict-stable) | `@dvashim/biome-config/react-strict-stable` | 228 | — |
-| [React balanced](#react-balanced) | `@dvashim/biome-config/react-balanced` | 491, 68 relaxed | 263 |
-| [React balanced-stable](#react-balanced-stable) | `@dvashim/biome-config/react-balanced-stable` | 228, 15 relaxed | — |
-
-"Explicit rules" counts the entries a preset configures itself; Biome's recommended rules stay active in every preset on top of them. All six share the same [formatter, parser, VCS, and assist defaults](#defaults).
-
-Each preset has a second export path with a slash — `@dvashim/biome-config/react/balanced` is the same file as `@dvashim/biome-config/react-balanced` — and the base config is also exported as `@dvashim/biome-config/recommended`.
-
-_Not sure which to pick? See [Which config should I start with?](#which-config-should-i-start-with) in the FAQ._
+**Update both packages together.** The presets list rules by name, so they can [fail to load](#found-an-unknown-key) in a Biome version they weren't written for.
 
 ## Usage
 
-Add a `biome.json` to your project root and extend a preset. The `extends` path is the only line that changes between presets:
+Create a `biome.json` in your project root and extend a preset:
 
-```jsonc
-// biome.json
+```json
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@dvashim/biome-config"]
 }
 ```
 
+In a React project, extend `@dvashim/biome-config/react-balanced` instead. [Configurations](#configurations) compares all the presets.
+
 Then run Biome:
 
 ```bash
 pnpm exec biome check          # report formatting, lint, and assist issues
-pnpm exec biome check --write  # apply the safe fixes
+pnpm exec biome check --write  # fix what can be fixed safely
 ```
 
-Or wire it into your `package.json`:
+With npm, yarn, or bun, replace `pnpm exec biome` with `npx biome`, `yarn biome`, or `bunx biome`.
+
+You can also add scripts to your `package.json`:
 
 ```json
 {
@@ -116,13 +94,44 @@ Or wire it into your `package.json`:
 }
 ```
 
+### Continuous integration
+
+```bash
+pnpm exec biome ci --error-on-warnings
+```
+
+`biome ci` runs the same checks and never writes files. The rules that strict and balanced add are mostly warnings, which don't fail a run on their own. `--error-on-warnings` makes them fail it, so leave the flag out if only errors should. Biome's [CI recipes](https://biomejs.dev/recipes/continuous-integration/) have ready-made workflows.
+
+### Editor
+
 For format-on-save and inline diagnostics, install Biome's [first-party editor extension](https://biomejs.dev/guides/editors/first-party-extensions/).
 
-> **Note:** The React presets automatically exclude build output (`files.includes: ["**", "!!**/dist"]`); the base preset sets no `files.includes`, so Biome processes all supported files by default.
+## Configurations
+
+- **Without React:** use `@dvashim/biome-config`.
+- **With React:** start with `react-balanced`. Move to `react-strict` once your code passes, or to `react-recommended` if you only want Biome's own recommended rules.
+- **Without experimental rules:** use the `-stable` variant of strict or balanced.
+
+![Sankey diagram of where each preset's rules come from. Biome's recommended rules flow into all six presets, and the React rules into every React preset. Optional rules flow into the strict and balanced presets and their -stable variants. Nursery rules flow only into react-balanced and react-strict.](https://raw.githubusercontent.com/dvashim/biome-config/main/assets/presets.svg)
+
+**Recommended** and **React** are the rules that Biome itself recommends, in general and for React. **Optional** rules are stable but off by default in Biome, and **nursery** rules are experimental.
+
+| Preset | `extends` path | Explicit rules | Nursery |
+|--------|----------------|----------------|---------|
+| [Base recommended](#base-recommended) | `@dvashim/biome-config` | Biome recommended only | — |
+| [React recommended](#react-recommended) | `@dvashim/biome-config/react-recommended` | Biome recommended + React domain | — |
+| [React strict](#react-strict) | `@dvashim/biome-config/react-strict` | 491 | 263 |
+| [React strict-stable](#react-strict-stable) | `@dvashim/biome-config/react-strict-stable` | 228 | — |
+| [React balanced](#react-balanced) | `@dvashim/biome-config/react-balanced` | 491, 68 relaxed | 263 |
+| [React balanced-stable](#react-balanced-stable) | `@dvashim/biome-config/react-balanced-stable` | 228, 15 relaxed | — |
+
+"Explicit rules" counts the entries a preset configures itself, including the rules it turns off. Biome's recommended rules stay active in every preset on top of them. All six presets share the same [defaults](#defaults) and apply to JavaScript and TypeScript alike.
+
+Each React preset also has a path with a slash: `@dvashim/biome-config/react/balanced` is the same file as `@dvashim/biome-config/react-balanced`. The base preset is also available as `@dvashim/biome-config/recommended`.
 
 ## Defaults
 
-All six configurations share the same base defaults — they differ only in `files.includes` and linter rules.
+All six presets share these settings. They differ only in `files.includes` and linter rules.
 
 ### Formatter
 
@@ -202,7 +211,7 @@ All six configurations share the same base defaults — they differ only in `fil
 
 | Option | Value |
 |--------|-------|
-| actions.recommended | `true` |
+| actions.preset | `"recommended"` |
 | actions.source.noDuplicateClasses | `"on"` |
 
 #### Overrides
@@ -216,71 +225,63 @@ All six configurations share the same base defaults — they differ only in `fil
 
 ## Rules
 
+To look up a single rule, run `pnpm exec biome explain <rule>` or search [Biome's rule list](https://biomejs.dev/linter/rules/).
+
 ### Base recommended
 
-Enables all **recommended Biome rules** out of the box with no custom overrides. Provides sensible defaults for code quality, correctness, and best practices across JavaScript, JSX, JSON, and HTML.
-
----
+All of Biome's recommended rules, with no overrides. They cover JavaScript, TypeScript, JSX, CSS, GraphQL, JSON, and HTML.
 
 ### React recommended
 
-Same as base recommended, plus enables the **React domain** (`"react": "recommended"`), which activates React-specific recommended rules for hooks, JSX, and component patterns.
-
----
+The base preset plus Biome's React [domain](https://biomejs.dev/linter/domains/) (`"react": "recommended"`), which turns on its recommended rules for hooks, JSX, and components. Biome does the same by itself when `react` is in your `package.json`. With this preset, those rules are on either way.
 
 ### React strict
 
-The most opinionated configuration. On top of Biome's recommended rules, it explicitly configures **491 rules** across 8 categories — every in-scope optional and nursery rule, plus deliberate overrides of recommended ones. Every non-recommended rule that applies to JavaScript/TypeScript/JSX, CSS and SCSS, HTML, JSON, YAML, or the **React, Next.js, and React Native** domains is explicitly configured. Rules exclusive to GraphQL, Markdown, or other frameworks (Vue, Solid, Qwik, Svelte, Astro) are intentionally omitted.
+The most opinionated preset. On top of Biome's recommended rules, it explicitly configures **491 rules** across 8 categories: every optional and nursery rule that applies to JavaScript, TypeScript, JSX, CSS, SCSS, HTML, JSON, YAML, or the React, Next.js, and React Native domains, plus deliberate overrides of recommended rules. Rules that serve only GraphQL, Markdown, or other frameworks (Vue, Solid, Qwik, Svelte, Astro) are left out.
 
-- **a11y** (8 rules) — Selectively disables noisy rules (`useButtonType`, `useKeyWithClickEvents`, `useSemanticElements`, `noStaticElementInteractions`, `noNoninteractiveElementToInteractiveRole`) and downgrades `useFocusableInteractive` to `info`, while keeping the rest at recommended defaults. Adds `noAmbiguousAnchorText` (promoted from nursery in Biome 2.5.0) and `noNoninteractiveElementInteractions`.
+Framework rules run whether or not your project uses the framework. Most match only that framework's own API, and `react-balanced` turns off the broadest of the others.
 
-- **complexity** (22 rules) — Monitors cognitive complexity, function length, nested test suites, and logic expressions. Warns on `forEach`, implicit coercions, `void`, and useless patterns. Also prefers `Array#find` (`useArrayFind`) and flags useless returns (`noUselessReturn`), redundant default exports (`noRedundantDefaultExport`), and division-like regexes (`noDivRegex`). Biome 2.6.0 promoted `noExcessiveNestedCallbacks`, `noExcessiveSelectorClasses`, `useArraySome`, and `useRegexpTest` here from nursery.
+When Biome moves a nursery rule to a stable category, the presets move it too, so it then applies in the `-stable` presets as well.
 
-- **correctness** (31 rules) — Ensures no undeclared variables/dependencies, proper React patterns (`noReactPropAssignments`, `noNestedComponentDefinitions`, `noChildrenProp`, `noRenderReturnValue`), React Hooks correctness (`useExhaustiveDependencies`, `useHookAtTopLevel`, `useJsxKeyInIterable`), Node.js guards (`noNodejsModules`, `noProcessGlobal`, `noGlobalDirnameFilename`), and JSON import attributes. `noUnresolvedImports` is disabled since TypeScript already performs these checks. Also flags duplicate JSX attributes (`noDuplicateAttributes`), unused `new` expressions (`noUnusedInstantiation`), restricted imports/elements (`noPrivateImports`, `noRestrictedElements`), and Next.js issues (`noNextAsyncClientComponent`, `useInlineScriptId`, `noBeforeInteractiveScriptOutsideDocument`). Biome 2.6.0 promoted the React rules `noComponentHookFactories`, `noJsxNamespace`, and `useReactAsyncServerFunction`, and the React Native rules `noReactNativeRawText` and `useReactNativePlatformComponents`, here from nursery.
+<details>
+<summary><strong>What each category covers</strong></summary>
 
-- **nursery** (263 rules) — Opts into all experimental rules. Highlights include:
-  - **Errors:** `noMisusedPromises`
-  - **Equality:** `noNegationInEqualityCheck` (flags `!foo === bar`, which precedence parses as `(!foo) === bar` — almost always meant as `foo !== bar`)
-  - **Promises:** `noFloatingPromises`, `useAwaitThenable`
-  - **TypeScript:** `useExhaustiveSwitchCases`, `useExplicitReturnType`, `noMisleadingReturnType`, `noUselessTypeConversion`, `useNullishCoalescing`, `noUnsafeTypeAssertion` (bans every type assertion except `as const`; relaxed to `off` in balanced)
-  - **Object/class hygiene:** `noBaseToString` (catches accidental `"[object Object]"` stringification), `noExtendNative` (bans patching built-in prototypes)
-  - **Resource management:** `useDisposables` (enforces `using` for `Disposable`/`AsyncDisposable`)
-  - **Arrays:** `useIncludes` (prefer `Array#includes()` over `indexOf()` — new in Biome 2.5.0)
-  - **Regex:** `useRegexpExec`
-  - **Styling:** `noUndeclaredClasses`, `noUnusedClasses`, `useNamedLayer` (disallows anonymous `@layer` blocks, which no later rule can append to or reorder), `noInvalidPropertyInitValue` (checks an `@property` rule's `initial-value` against its declared `syntax` — browsers silently refuse to register a custom property when it does not match), `noMissingScssInterpolation` (flags a Sass variable or function call written into a custom property without `#{}`, which the browser would receive as literal text such as `$gap`)
-  - **Tailwind:** `useTailwindSortedClasses`, `useTailwindShorthandClasses` (suggests `size-4` for `w-4 h-4`), `noTailwindArbitraryValue` (flags arbitrary values such as `w-[400px]`; relaxed to `off` in balanced)
-  - **React:** `useReactFunctionComponentDefinition`, `useReactCompiler` (runs React Compiler in lint mode and reports components it cannot safely compile; relaxed to `off` in balanced; like the other framework rules here, it runs whether or not `react` is a dependency, skipping files that define no component or hook)
-  - **Accessibility:** `noNonScalableViewport` (flags `user-scalable=no` in a viewport meta tag — WCAG 1.4.4), `useControlLabel` (reports a `button` or `menuitem` with no accessible label, in JSX and HTML alike)
-  - **TanStack Query:** `useTanstackQueryStableQueryClient` (requires the `QueryClient` to be created once, not on every render), `noTanstackQueryVoidQueryFn` (flags query functions that return no data), `noTanstackQueryRestDestructuring`, `useTanstackQueryInfiniteQueryPropertyOrder` — like the other framework rules here, they run whether or not `@tanstack/react-query` is a dependency, but they match TanStack Query's own imports and `queryFn` option, so Apollo's `useQuery()` is left alone
-  - **Convex:** `noConvexQueryFilter` (flags `.filter()` on a database query), `noConvexTimeOrRandomInQueries` (flags reading the time or generating random values in a query), `useConvexAccessControl` (requires public functions to call an access control function), `noConvexWrongRuntimeImports` (keeps `"use node"` files out of the Convex runtime) — like the other framework rules here, they run whether or not `convex` is a dependency, and most match only Convex's own API, such as `ctx.db.query()` or the `convex/` folder; `useConvexArgsValidator`, `useConvexExplicitTableIds`, and `noConvexTopOfHourCrons` also match MobX's `action()`, a Koa handler's `ctx.db`, and `Deno.cron()`, so they are relaxed to `off` in balanced
-  - **Test assertions:** `useExpectToHaveLength` (prefers `toHaveLength()` to comparing `.length`), `useExpectEqualityMatcher` (prefers an equality matcher to `===` inside `expect()`), `useSpyOn` (prefers `vi.spyOn()` or `jest.spyOn()` to overwriting a property with a mock), `noReturnInTest` — like the other framework rules here, they run whether or not a test runner is a dependency, so they also read `bun:test`, Playwright, and Cypress files; the opinionated ones, such as `noTestHooks` and `useTopLevelDescribe`, are relaxed to `off` in balanced
-  - **YAML:** `noDuplicateMapKeys` (two keys with the same name in one map), `noYamlEmptyMapKeys`, `noYamlEmptySequenceEntries` (an empty list item), and `noYamlBooleanKeys` (a boolean such as `true` used as a key; GitHub Actions' `on:` is not one); `noYamlEmptyMapValues` is relaxed to `off` in balanced, because GitHub Actions triggers such as `pull_request:` are empty by convention
-  - **Dependencies:** `noRestrictedDependencies`
-  - **Package manifests:** `usePackageJsonValidEngines`, `usePackageJsonValidCpu`, `usePackageJsonValidOs`, and `usePackageJsonValidLicense` validate the `engines`, `cpu`, `os`, and `license` fields; `usePackageJsonEngines` and `usePackageJsonCpu` require the first two (relaxed in balanced)
-  - **Restrictions:** `noJsRestrictedProperties` (bans specific object/property pairs — reports nothing until you configure its `entries`)
-  - **Disabled:** `useExplicitType`
+- **a11y** (8 rules): Turns off five noisy recommended rules (`useButtonType`, `useKeyWithClickEvents`, `useSemanticElements`, `noStaticElementInteractions`, `noNoninteractiveElementToInteractiveRole`) and lowers `useFocusableInteractive` to `info`. Sets `noAmbiguousAnchorText` and `noNoninteractiveElementInteractions` to `warn`.
+- **complexity** (22 rules): Cognitive complexity, function length, parameter count, and deep nesting in callbacks and test suites. Also `forEach`, implicit coercions, `void`, division-like regexes (`noDivRegex`), and redundant code (`noUselessReturn`, `noRedundantDefaultExport`). Prefers `Array#find` (`useArrayFind`).
+- **correctness** (31 rules): React components and Hooks (`noNestedComponentDefinitions`, `noReactPropAssignments`, `useExhaustiveDependencies`, `useHookAtTopLevel`, `useJsxKeyInIterable`), undeclared variables and dependencies, Node.js modules and globals (`noNodejsModules`, `noProcessGlobal`, `noGlobalDirnameFilename`), JSON import attributes, and mistakes in Next.js (`noNextAsyncClientComponent`, `useInlineScriptId`, `noBeforeInteractiveScriptOutsideDocument`) and React Native (`noReactNativeRawText`, `useReactNativePlatformComponents`). `noUnresolvedImports` is off because TypeScript already performs that check, and `useImportExtensions` is off too.
+- **nursery** (263 rules): Every experimental rule in scope. Highlights:
+  - **Promises:** `noFloatingPromises`, `noMisusedPromises` (error), `useAwaitThenable`
+  - **TypeScript:** `useExhaustiveSwitchCases`, `useExplicitReturnType`, `noMisleadingReturnType`, `noUselessTypeConversion`, `useNullishCoalescing`, `noUnsafeTypeAssertion` (bans every type assertion except `as const`)
+  - **Easy mistakes:** `noNegationInEqualityCheck` (`!foo === bar` means `(!foo) === bar`), `noBaseToString` (accidental `"[object Object]"` strings), `noExtendNative` (patching built-in prototypes)
+  - **Modern JavaScript:** `useDisposables` (`using` for disposable resources), `useIncludes` (`includes()` over `indexOf()`), `useRegexpExec`
+  - **CSS and SCSS:** `noUndeclaredClasses`, `noUnusedClasses`, `useNamedLayer` (no anonymous `@layer` blocks), `noInvalidPropertyInitValue` (an `@property` whose `initial-value` doesn't match its `syntax`), `noMissingScssInterpolation` (a Sass variable in a custom property without `#{}`)
+  - **Tailwind:** `useTailwindSortedClasses`, `useTailwindShorthandClasses` (`size-4` for `w-4 h-4`), `noTailwindArbitraryValue` (values such as `w-[400px]`)
+  - **React:** `useReactFunctionComponentDefinition`, `useReactCompiler` (components that React Compiler can't safely compile)
+  - **Accessibility:** `noNonScalableViewport` (`user-scalable=no`), `useControlLabel` (buttons and menu items without an accessible label)
+  - **TanStack Query:** `useTanstackQueryStableQueryClient`, `noTanstackQueryVoidQueryFn`, `noTanstackQueryRestDestructuring`, `useTanstackQueryInfiniteQueryPropertyOrder`
+  - **Convex:** `noConvexQueryFilter`, `noConvexTimeOrRandomInQueries`, `useConvexAccessControl`, `noConvexWrongRuntimeImports`
+  - **Tests:** `useExpectToHaveLength`, `useExpectEqualityMatcher`, `useSpyOn`, `noReturnInTest`, which also read `bun:test`, Playwright, and Cypress files
+  - **YAML:** `noDuplicateMapKeys`, `noYamlEmptyMapKeys`, `noYamlEmptySequenceEntries`, `noYamlBooleanKeys`
+  - **`package.json`:** `usePackageJsonValidEngines`, `usePackageJsonValidCpu`, `usePackageJsonValidOs`, and `usePackageJsonValidLicense` check those fields; `usePackageJsonEngines` and `usePackageJsonCpu` require them
+  - **Restrictions:** `noRestrictedDependencies` (packages with a better alternative), and `noJsRestrictedProperties`, which reports nothing until you configure its `entries`
+  - **Off:** `useExplicitType`
+- **performance** (11 rules): `await` in loops, barrel files, `delete`, namespace imports, `export *`, regexes outside the top level, synchronous scripts (`noSyncScripts`), and functions created in JSX props (`noJsxPropsBind`, error). Includes the Next.js rules `noImgElement`, `noUnwantedPolyfillio`, and `useGoogleFontPreconnect`.
+- **security** (5 rules): `noSecrets`, `noScriptUrl`, `useIframeSandbox`, and two guards for React's `dangerouslySetInnerHTML` (`noDangerouslySetInnerHtml`, `noDangerouslySetInnerHtmlWithChildren`).
+- **style** (92 rules): Naming conventions (`strictCase: true`), shorthand array types, `type` over `interface`, function components, read-only class properties, destructuring (`useDestructuring`), error causes (`useErrorCause`), and the order of test hooks (`useTestHooksInOrder`, `useTestHooksOnTop`). Also `noDefaultExport`, `noMagicNumbers`, `noJsxLiterals`, `noHexColors`, the configurable `noRestrictedGlobals`, `noRestrictedImports`, and `noRestrictedTypes`, and the Next.js rule `noHeadElement`. `noTernary` is off.
+- **suspicious** (59 rules): `var` (error), `console`, `alert`, bitwise operators, empty blocks, import cycles, evolving types, deprecated imports, shadowed names (`noShadow`), and unnecessary conditions (`noUnnecessaryConditions`). For tests: `noFocusedTests`, `noSkippedTests`, `noConditionalExpect`, and `noIdenticalTestTitle`. For frameworks: `noLeakedRender` (error) and `noArrayIndexKey` in React, `noDocumentImportInPage` and `noHeadImportInDocument` in Next.js, and `noDrizzleDeleteWithoutWhere` and `noDrizzleUpdateWithoutWhere` in Drizzle.
 
-  > Biome 2.5.0 and 2.6.0 graduated many rules out of nursery. 2.6.0 alone promoted 48 that these presets list, the full suite of 11 Playwright rules among them, and two more now run through Biome's recommended set instead of being listed. The rules that previously lived here are now configured under their stable categories (and consequently appear in the `-stable` variants).
-
-- **performance** (11 rules) — Warns on `await` in loops, barrel files, `delete`, namespace imports, re-export all, non-top-level regex, synchronous scripts (`noSyncScripts`), and binding props in JSX (`noJsxPropsBind`, error). Adds Next.js performance rules (`noImgElement`, `noUnwantedPolyfillio`, `useGoogleFontPreconnect`).
-
-- **security** (5 rules) — `noSecrets`, `noScriptUrl`, React `dangerouslySetInnerHTML` guards (`noDangerouslySetInnerHtml`, `noDangerouslySetInnerHtmlWithChildren`), and `useIframeSandbox`, promoted from nursery in Biome 2.6.0.
-
-- **style** (92 rules) — Enforces consistent syntax, naming conventions (`strictCase: true`), array shorthand syntax, `type` over `interface`, React function components, readonly class properties, `noDefaultExport`, `noMagicNumbers`, `noJsxLiterals`, and more. Now also includes rules promoted from nursery in Biome 2.5.0, such as `noIncrementDecrement`, `noMultiAssign`, `noMultilineString`, `noTernary`, `useDestructuring`, `useErrorCause`, `useGlobalThis`, and `useSpreadOverApply`. Biome 2.6.0 promoted more: the test-ordering rules `useConsistentTestIt`, `useTestHooksInOrder`, and `useTestHooksOnTop`, the regex rules `useNamedCaptureGroup` and `useUnicodeRegex`, `useDomQuerySelector`, `noInlineStyles`, `noReactNativeLiteralColors`, `useReduceTypeParameter`, and `useThisInClassMethods`. Adds `noHexColors`, `noValueAtRule`, `useNodeAssertStrict`, the configurable `noRestrictedGlobals` / `noRestrictedImports` / `noRestrictedTypes` family, and the Next.js `noHeadElement` rule.
-
-- **suspicious** (59 rules) — Flags `var` (error), `console`, `alert`, bitwise operators, empty blocks, import cycles, evolving types, skipped tests, and deprecated imports. Now also includes rules promoted from nursery in Biome 2.5.0, such as `noShadow`, `noUnnecessaryConditions`, `noForIn`, `noEqualsToNull`, `noLeakedRender`, and `noParametersOnlyUsedInRecursion`. Biome 2.6.0 promoted the test-quality rules `useExpect`, `noConditionalExpect`, and `noIdenticalTestTitle`, the Drizzle rules `noDrizzleDeleteWithoutWhere` and `noDrizzleUpdateWithoutWhere`, `noDuplicateSelectors`, `noReactStringRefs`, `noReactNativeDeepImports`, and `noUntrustedLicenses`. Adds `noArrayIndexKey`, test-quality rules (`noFocusedTests`, `noDuplicateTestHooks`, `noExportsInTest`), `useRequiredScripts`, and Next.js document rules (`noDocumentImportInPage`, `noHeadImportInDocument`).
-
----
+</details>
 
 ### React strict-stable
 
 Same as React strict, but **without nursery (experimental) rules** — 228 rules across 7 categories: a11y, complexity, correctness, performance, security, style, and suspicious.
 
----
-
 ### React balanced
 
-Same rule set as strict, with **68 targeted relaxations** to reduce false positives and noise in real-world projects:
+Same rule set as strict, with **68 targeted relaxations** to reduce false positives and noise in real-world projects. Of the 68 relaxations, 15 live in stable categories, so they apply in `react-balanced-stable` as well. The other 53 live in `nursery`, which the `-stable` variants drop entirely.
+
+<details>
+<summary><strong>Every relaxation, with the reason</strong></summary>
 
 | Category | Rule | Strict | Balanced | Reason |
 |----------|------|--------|----------|--------|
@@ -353,36 +354,20 @@ Same rule set as strict, with **68 targeted relaxations** to reduce false positi
 | style | `noNestedTernary` | warn | off | Allows nested ternaries |
 | style | `useNamingConvention` | strictCase: true | strictCase: false | More lenient casing |
 
-> Fifteen of the 68 relaxations live in stable categories, so those 15 apply in `react-balanced-stable` as well. The `noArrayForEach`, `noArrayReduce`, `noBreakInNestedLoop`, `noConvexTopOfHourCrons`, `noDanglingUnderscore`, `noDisabledAttribute`, `noExcessiveStatementsPerFunction`, `noImmediateMutation`, `noMixedReturns`, `noNull`, `noPlaywrightNthMethods`, `noSyncMethods`, `noTailwindArbitraryValue`, `noTailwindLegacyImportant`, `noTailwindLegacyUtilities`, `noTailwindRawColors`, `noTailwindRestyledComponents`, `noTestGlobals`, `noTestHooks`, `noUndeclaredCustomProperties`, `noUnsafeMemberAccess`, `noUnsafeTypeAssertion`, `noYamlEmptyMapValues`, `useAwaitInsteadOfThen`, `useBetterDomTraversing`, `useCalledWith`, `useCatchErrorName`, `useConsistentBooleanName`, `useConsistentBooleanProps`, `useConsistentDefaultExportStyle`, `useConsistentFunctionStyle`, `useConvexArgsValidator`, `useConvexExplicitTableIds`, `useDescribeFunctionTitle`, `useEarlyContinue`, `useExhaustiveSwitchCases`, `useExpectToStrictEqual`, `useIteratorZip`, `useLayeredStyles`, `useLogicalProperties`, `useLowercaseTestTitle`, `useNextScriptForGoogleAnalytics`, `usePackageJsonCpu`, `usePackageJsonEngines`, `useReactCompiler`, `useReactNamingConvention`, `useSetHas`, `useStrictBooleanExpressions`, `useTailwindStaticClassStrings`, `useTailwindVariablesShorthand`, `useTanstackQueryQueryOptions`, `useTopLevelDescribe`, and `useValidTestTitle` relaxations live in `nursery`, which the `-stable` variants drop entirely.
-
----
+</details>
 
 ### React balanced-stable
 
-Same as React balanced, but **without nursery (experimental) rules** — 228 rules, with the 15 stable-category relaxations from the table above still applied (the fifty-three nursery relaxations drop out with their category).
+Same as React balanced, but **without nursery (experimental) rules** — 228 rules, with the 15 stable-category relaxations from the table above.
 
 ## FAQ
 
-### Which config should I start with?
+### How do I override a rule?
 
-- **Non-React projects** — use `@dvashim/biome-config` (base recommended).
-- **React projects** — start with `react-balanced` for a good trade-off between strictness and practicality. Move to `react-strict` once your codebase is clean, or `react-recommended` if you only want Biome's built-in defaults. Use the `-stable` variants if you want to avoid nursery (experimental) rules.
+Set it in your own `biome.json`, under the rule's category. Your settings merge with the preset and take precedence over it:
 
-### What version of Biome and Node do I need?
-
-These presets are built and tested against **Biome 2.6.11** — the version their `$schema` is pinned to (see [Requirements](#requirements)) — and require **Node.js >= 24**. Biome is not bundled, so install a compatible version yourself:
-
-```bash
-pnpm add -D @biomejs/biome@^2.6.11
-```
-
-### How do I override a rule from the preset?
-
-Add a `linter.rules` section in your `biome.json`. Local settings merge with and take precedence over the preset:
-
-```jsonc
+```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@dvashim/biome-config/react-balanced"],
   "linter": {
     "rules": {
@@ -394,15 +379,15 @@ Add a `linter.rules` section in your `biome.json`. Local settings merge with and
 }
 ```
 
-The [Rules](#rules) section lists each rule under its category, which is the key you need for the override.
+To find a rule's category, run `pnpm exec biome explain noDefaultExport`, which prints `lint/style/noDefaultExport`.
 
 ### Why do I see Next.js diagnostics in a project that is not Next.js?
 
-`react-strict` and `react-balanced` set no [`domains`](https://biomejs.dev/linter/domains/) key — every framework rule is enabled by name instead of by domain detection, so it applies to all your files. A few of them fire on patterns that are fine outside their framework; `noImgElement` flagging any `<img>` is the usual one.
+`react-strict` and `react-balanced` enable framework rules by name instead of through Biome's [domains](https://biomejs.dev/linter/domains/), so those rules apply to all your files. A few report code that is fine outside their framework: `noImgElement`, for example, reports every `<img>`.
 
-`react-balanced` already turns the broadest ones off. To silence one yourself, override it by category:
+`react-balanced` already turns the broadest ones off. To turn one off yourself, override it by category:
 
-```jsonc
+```json
 {
   "extends": ["@dvashim/biome-config/react-strict"],
   "linter": {
@@ -415,68 +400,112 @@ The [Rules](#rules) section lists each rule under its category, which is the key
 }
 ```
 
-### How do I exclude additional files or directories?
+### How do I exclude files or directories?
 
-The simplest approach is to add paths to your `.gitignore` — all presets enable `vcs.useIgnoreFile`, so Biome respects `.gitignore` patterns automatically.
+Add them to your `.gitignore`, which every preset tells Biome to follow. To exclude files that Git tracks, list them in `files.includes`:
 
-For exclusions that should not affect Git tracking, use negated patterns in `files.includes`. The `!!` prefix force-ignores paths (prevents scanning entirely), while `!` excludes matches from results:
-
-```jsonc
+```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
-  "extends": ["@dvashim/biome-config"],
+  "extends": ["@dvashim/biome-config/react-balanced"],
   "files": {
-    "includes": ["**", "!!**/generated", "!!**/coverage"]
+    "includes": ["**", "!!**/dist", "!!**/generated"]
   }
 }
 ```
 
-### Why does the base config not set `files.includes`?
+Your list replaces the preset's, so with a React preset keep `"!!**/dist"`, which excludes build output. The base preset sets no `files.includes`, so Biome processes every file it supports.
 
-The base recommended config intentionally omits `files.includes` so consumers control their own file scope. Biome processes all supported files by default when no `includes` is set. The React configs set `files.includes` to `["**", "!!**/dist"]` to explicitly exclude build output.
+A leading `!!` also keeps Biome from indexing the files. A single `!` only skips formatting and linting them.
 
-### Can I use this with TypeScript?
+### How do I use the presets in a monorepo?
 
-Yes. Biome natively supports TypeScript — no additional configuration is needed. All presets apply to `.ts` and `.tsx` files automatically.
+Install the presets once, at the root, and give the root its own `biome.json`. Each package can then extend a different preset, as long as its `biome.json` says that it isn't the root:
 
-### Can I use this in a monorepo?
+```json
+{
+  "root": false,
+  "extends": ["@dvashim/biome-config/react-balanced"]
+}
+```
 
-Yes. Install the package at the root and reference it in each workspace's `biome.json`. Each workspace can extend a different preset and add its own overrides.
+Without `"root": false`, Biome stops with `Found a nested root configuration`. A package configured this way doesn't inherit the root's settings. To build on them instead, use `"extends": "//"`. Biome's [guide to big projects](https://biomejs.dev/guides/big-projects/) covers both.
 
 ### How do I migrate from ESLint and Prettier?
 
-Extend a preset first, then let Biome import whatever your existing setup configured on top of it:
+Extend a preset first, then import your ESLint rules:
 
 ```bash
 pnpm exec biome migrate eslint --write
+```
+
+**Then delete the `"preset": "none"` line** that this adds under `linter.rules`. It turns off Biome's recommended rules, which every preset builds on.
+
+If you want to keep your Prettier formatting, import that too. The command writes every formatter option, so it overrides the preset's formatting:
+
+```bash
 pnpm exec biome migrate prettier --write
 ```
 
-See Biome's [migration guide](https://biomejs.dev/guides/migrate-eslint-prettier/) for the details and known gaps.
+Biome's [migration guide](https://biomejs.dev/guides/migrate-eslint-prettier/) has the details and known gaps.
+
+## Troubleshooting
+
+### Biome couldn't find an ignore file
+
+The presets turn on Biome's Git integration, which needs a Git repository or a `.gitignore` file. Run `git init`, add a `.gitignore`, or turn the integration off:
+
+```json
+{
+  "extends": ["@dvashim/biome-config"],
+  "vcs": {
+    "enabled": false
+  }
+}
+```
+
+### Found an unknown key
+
+Your Biome version doesn't have a rule or setting that the preset names. Install the latest presets with the Biome release they target:
+
+```bash
+pnpm add -D -E @dvashim/biome-config@latest @biomejs/biome@2.6.11
+```
 
 ## Versioning
 
-Releases are sized by the effect they have on the diagnostics you receive:
+Releases are sized by their effect on the diagnostics you receive:
 
-- **minor** — a preset's rule list changed: a rule was added, removed, renamed, or re-leveled. Expect new or different diagnostics.
-- **patch** — the presets moved to a newer Biome release with no rule-list change, or documentation was corrected.
+- **minor:** a preset's rule list changed. A rule was added, removed, renamed, or re-leveled, so expect new or different diagnostics.
+- **patch:** the presets moved to a newer Biome release with no rule-list change, or documentation was corrected.
 
-Either size can also carry changes that come from Biome itself rather than from the presets. When a release advances the Biome version the presets target, you inherit that version's formatter output, parser coverage, and rule fixes — in every preset, including `recommended`, `react-recommended`, and the `-stable` variants whose rule lists did not move. Release 1.15.0, for example, changed HTML formatting for all six.
+When a release moves to a newer Biome version, you also inherit that version's formatter output, parser coverage, and rule fixes. This applies to every preset, including those whose rule lists did not change.
 
-Because a minor release can surface new warnings, pin the version if your CI treats lint output as a hard failure. The [CHANGELOG](https://github.com/dvashim/biome-config/blob/main/CHANGELOG.md) records the rules each release touched and lists what it inherits from Biome under **Inherited from Biome**.
+A minor release can bring new warnings, so pin the version if your CI fails on them. The [changelog](https://github.com/dvashim/biome-config/blob/main/CHANGELOG.md) names the rules each release touched and lists what it brings from Biome under **Inherited from Biome**.
 
 ## Contributing
 
 Issues and pull requests are welcome. The repo uses [pnpm](https://pnpm.io) and [Changesets](https://github.com/changesets/changesets):
 
 1. `pnpm install`
-2. Edit the presets in `dist/` — they are checked in directly, so there is no build step. After changing `react-strict` or `react-balanced`, run `pnpm run sync-stable` to regenerate the `-stable` variants.
-3. `biome check --write` to apply formatting and the sorted-key assist.
-4. `pnpm run check` to validate formatting, package exports, `-stable` sync, and types.
-5. `pnpm changeset` to record a user-facing change.
+2. Edit the presets in `dist/`. They are checked in directly, so there is no build step. After changing `react-strict` or `react-balanced`, run `pnpm sync-stable` to regenerate the `-stable` variants. Then run `pnpm sync-chart` to redraw the chart.
+3. `pnpm exec biome check --write` to apply formatting and sort keys.
+4. `pnpm run check` to run everything CI runs.
+5. `pnpm changeset` to record a user-facing change. It also commits the changeset.
 
-To report a security issue, see [SECURITY.md](https://github.com/dvashim/biome-config/blob/main/SECURITY.md).
+To report a security issue, see the [security policy](https://github.com/dvashim/biome-config/blob/main/SECURITY.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/dvashim/biome-config/blob/main/LICENSE)
+
+[ci-badge]: https://img.shields.io/github/actions/workflow/status/dvashim/biome-config/check.yml?logo=github&label=CI
+[ci-url]: https://github.com/dvashim/biome-config/actions/workflows/check.yml
+[version-badge]: https://img.shields.io/npm/v/@dvashim/biome-config.svg?logo=npm&color=07c&label=@dvashim/biome-config
+[downloads-badge]: https://img.shields.io/npm/dm/@dvashim/biome-config?logo=npm&color=07c
+[npm-url]: https://www.npmjs.com/package/@dvashim/biome-config
+[license-badge]: https://img.shields.io/npm/l/@dvashim/biome-config?color=07c
+[license-url]: https://github.com/dvashim/biome-config/blob/main/LICENSE
+[biome-badge]: https://img.shields.io/badge/Checked_with-Biome-60a5fa?logo=biome&color=07c&logoColor=fff
+[biome-url]: https://biomejs.dev
+[socket-badge]: https://socket.dev/api/badge/npm/package/@dvashim/biome-config
+[socket-url]: https://socket.dev/npm/package/@dvashim/biome-config

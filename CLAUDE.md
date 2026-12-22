@@ -4,26 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-`@dvashim/biome-config` publishes six Biome configuration presets that consumers `extends` from their own `biome.json`. The JSON in `dist/` is the source: checked in, published as-is, no build step. The only code is three Node scripts in `scripts/`. There are no tests; each `check:*` script is a standalone check, and CI runs them all on every PR.
+`@dvashim/biome-config` publishes six Biome configuration presets that consumers `extends` from their own `biome.json`. The JSON in `dist/` is the source: checked in, published as-is, no build step. The only code is four Node scripts in `scripts/`, which share `scripts/shared.ts`. There are no tests: each `check:*` script is a standalone check that you can run by itself, and CI runs them all on every PR.
 
 ## Commands
 
-- `pnpm run check`: everything CI runs (fans out to every `check:*` script). This is the final gate.
+- `pnpm run check`: every `check:*` script in parallel, which is everything CI runs. It takes a few seconds. This is the final gate.
 - `pnpm run check:presets`: preset invariants, offline, under a second. Iterate with this one.
 - `pnpm sync-stable` / `pnpm run check:sync-stable`: regenerate / verify the `-stable` presets.
 - `pnpm sync-rule-metadata` / `pnpm run check:rule-metadata`: regenerate / verify `audit/rule-metadata.json`.
-- `pnpm exec biome check --write`: format **and** sort keys. Run it after every `dist/*.json` edit. `pnpm run check` misses key order, because `check:format` runs `biome format`, which accepts unsorted keys. Plain `pnpm exec biome check` verifies without writing.
+- `pnpm sync-chart` / `pnpm run check:sync-chart`: redraw / verify `assets/presets.svg`, the README's chart.
+- `pnpm exec biome check --write`: format **and** sort keys. Run it after every `dist/*.json` edit. `check:biome` runs the same command without writing, so unsorted keys and lint errors fail `pnpm run check`.
 - `pnpm run check:types`: `tsc --noEmit` over `scripts/`. The scripts run directly on Node ≥ 24 via type stripping, so use only erasable TypeScript syntax: no enums, namespaces, or parameter properties.
 - `pnpm exec biome explain <rule>`: rule details for the **installed** binary, which may not be the pinned release (see below).
 
-## Generated files: never hand-edit
+## How the pieces fit together
 
-CI byte-compares the first two against a fresh regeneration.
+The four parent presets (`recommended`, `react-recommended`, `react-strict`, `react-balanced`) and the README are edited by hand. These files are generated, so never edit them directly:
 
-- `dist/biome.react-strict-stable.json`, `dist/biome.react-balanced-stable.json`: regenerate with `pnpm sync-stable`, even for a `$schema` bump.
-- `audit/rule-metadata.json`: regenerate with `pnpm sync-rule-metadata`.
-- `CHANGELOG.md`: written by Changesets at release, from `.changeset/*.md`.
-- `.agents/skills/openspec*/`: written by `openspec update`. `.claude/skills/openspec*` are symlinks into it, and `openspec update --dry-run` reports drift.
+| Generated file | Derived from | Regenerate with |
+|---|---|---|
+| `dist/biome.react-strict-stable.json`, `dist/biome.react-balanced-stable.json` | the parent preset | `pnpm sync-stable`, even for a `$schema` bump |
+| `audit/rule-metadata.json` | `biome explain`, run for every rule in the release the presets pin | `pnpm sync-rule-metadata` |
+| `assets/presets.svg` | all six presets and `audit/rule-metadata.json` | `pnpm sync-chart`, after the two above |
+| `CHANGELOG.md` | `.changeset/*.md` | Changesets, at release |
+
+CI byte-compares the first three rows with a fresh regeneration. `check:presets` then uses `audit/rule-metadata.json` as its reference for the presets and the README.
+
+`sync-stable` and `sync-rule-metadata` run Biome through `biomeExecutable()` in `scripts/shared.ts`. It calls the platform binary directly, because the npm wrapper starts Node on every call and the metadata sweep makes one call per rule.
 
 ## Presets
 
@@ -35,7 +42,7 @@ CI byte-compares the first two against a fresh regeneration.
 | `react-balanced` | the same rule **set** as strict, with some entries relaxed (`info`, `off`, or looser options) |
 | `react-strict-stable`, `react-balanced-stable` | the parent minus `linter.rules.nursery` (generated) |
 
-Each preset also has a slash alias (`./react/strict` = `./react-strict`) in `package.json` `exports`. Rule counts live only in the README, where `check:presets` verifies them, so don't repeat them elsewhere.
+Each React preset also has a slash alias (`./react/strict` = `./react-strict`) in `package.json` `exports`. Rule counts live only in the README, where `check:presets` verifies them, and in its generated chart, so don't repeat them elsewhere.
 
 - **Shared blocks.** `$schema`, `assist`, `formatter`, `html`, `javascript`, `json`, `markdown`, `overrides`, and `vcs` are identical in all six files. **No check enforces this.** Edit all four hand-maintained presets, then run `pnpm sync-stable`.
 - **Opt-in lists only.** Biome's recommended set is active under strict and balanced, so their lists hold only:
@@ -50,14 +57,14 @@ Each preset also has a slash alias (`./react/strict` = `./react-strict`) in `pac
 
 ## What `check:presets` enforces
 
-It compares the presets and README with `audit/rule-metadata.json`, which holds each rule's category, default severity, recommended flag, domains, and example languages **for the pinned release**. It reads repo files only: no network, no Biome binary.
+It compares the presets and README with `audit/rule-metadata.json`, which holds each rule's category, default severity, recommended flag, domains, the domains that recommend it, and example languages **for the pinned release**. It reads repo files only: no network, no Biome binary.
 
 - **Coverage:** every rule in the release is listed in `react-strict`, active via recommended, or out of scope.
 - **Listed-rule scope:** every listed rule has an in-scope language **or** an in-scope domain.
 - **Category placement and rule existence:** these catch graduated, renamed, and removed rules after a bump.
 - **Redundancy, parity, and the deprecated field:** no redundant entries; strict and balanced list the same rule set, in both the parent and `-stable` pairs; no `recommended` field.
 - **Pinned-target consistency:** every `$schema`, and every Biome version the README names, equals the snapshot's version.
-- **README inventory:** the per-category counts, relaxation totals, and Configurations table must match the presets. Every backticked `no…`/`use…` name in the README must be a rule `react-strict` lists. Counts are read from specific phrases (see that section of the script), so rewording a sentence that carries a count fails the check.
+- **README inventory:** every published rule, category, and relaxation count, and the Configurations table, must match the presets. Every backticked `no…`/`use…` name in the README must be a rule `react-strict` lists. Counts are read from specific phrases (see that section of the script), so rewording a sentence that carries a count fails the check.
 
 Scope is defined by the constants at the top of `scripts/check-presets.ts`:
 
@@ -66,9 +73,11 @@ Scope is defined by the constants at the top of `scripts/check-presets.ts`:
 
 A rule the metadata can't place goes in `audit/rule-exclusions.json`, which is hand-edited: each entry has a `direction` (`in`/`out`) and a reason. The check rejects redundant or contradicted entries.
 
+When you change `scripts/check-presets.ts`, keep two properties the spec requires: it reports each problem by name instead of throwing, and it fails when a matcher finds nothing to compare.
+
 ## Conventions the checks don't enforce
 
-- A new rule goes into **both** `react-strict` and `react-balanced` at `warn`. Balanced may relax a stylistic, noisy, or broadly firing rule to `info` or `off`. Each relaxation gets a row, with its reason, in the README's balanced table.
+- A new rule goes into **both** `react-strict` and `react-balanced` at `warn`. Balanced may relax a stylistic, noisy, or broadly firing rule to `info` or `off`. Each relaxation gets a row, with its reason, in the README's balanced table. Nothing compares those rows, or the README's Defaults tables, with the presets, so check them by hand.
 - Add `options` only to override an upstream default, never to restate one.
 - Rules that do nothing until the consumer configures them (`noRestricted*` and similar) are listed as a bare severity string with no `options`, at the same severity in both presets.
 - Settings outside rule options keep Biome's default unless that default damages files the presets process. A protective setting goes in the shared block and in the README's Defaults section; `markdown.parser.frontmatter: true` is the only one so far.
@@ -78,7 +87,7 @@ A rule the metadata can't place goes in `audit/rule-exclusions.json`, which is h
 
 The presets **target** the version in their `$schema` URLs. Dependabot routinely moves the installed `@biomejs/biome` ahead of it. This "split state" is expected, and it's what triggers a version-tracking pass. While it lasts:
 
-- `check:rule-metadata` fetches the pinned release (`pnpm dlx`, plus its schema from biomejs.dev), so `pnpm run check` needs network access and takes over a minute.
+- `check:rule-metadata` fetches the pinned release with `pnpm dlx`, so `pnpm run check` needs network access.
 - `biome explain` describes the installed binary. For the pinned release, read `.rules.<name>` in `audit/rule-metadata.json`.
 - Biome prints a harmless "configuration schema version does not match" notice.
 
@@ -89,14 +98,14 @@ Plan the pass as an OpenSpec change named `upgrade-biome-<x-y-z>`. Before starti
 1. Bump the `@biomejs/biome` range and run `pnpm install`.
 2. Preview `pnpm exec biome migrate` (no `--write`) on scratch copies of the presets and `biome.json`. Record each proposed rewrite as adopted or declined, and apply the adopted ones by hand.
 3. Advance `$schema` in the four hand-maintained presets and `biome.json`, and update the README's version references. Then run `pnpm sync-stable`.
-4. Run `pnpm sync-rule-metadata`. The `audit/rule-metadata.json` diff is the list of added, graduated, renamed, and removed rules.
+4. Run `pnpm sync-rule-metadata`. The `audit/rule-metadata.json` diff is the list of added, graduated, renamed, and removed rules. The script sweeps whichever release `dist/biome.recommended.json` pins, fetching it if it isn't installed, so pinning an intermediate release in a scratch copy gives you that release's snapshot.
 5. Work through `pnpm run check:presets`:
    - list in-scope additions in both parents;
    - relocate graduated rules, keeping each preset's severity;
    - migrate renamed rules and drop removed ones;
    - add ledger entries only for rules the metadata can't place.
 6. Audit what the schema diff can't show: new options on listed rules, new settings outside rule options, and behavior changes in the release notes. Formatter, parser, and recommended-rule changes reach every preset, even ones whose rule lists don't move.
-7. Update the README, then run `pnpm exec biome check --write`, `pnpm sync-stable`, and `pnpm run check`. Then write the changeset.
+7. Update the README, then run `pnpm exec biome check --write`, `pnpm sync-stable`, `pnpm sync-chart`, and `pnpm run check`. Then write the changeset.
 
 ## Changesets, commits, CI
 
@@ -112,11 +121,14 @@ Plan the pass as an OpenSpec change named `upgrade-biome-<x-y-z>`. Before starti
 
 ## OpenSpec
 
-Non-trivial work is planned as an OpenSpec change under `openspec/changes/<name>/`, using the `spec-driven` schema: `proposal.md` → delta `specs/` → `design.md` → `tasks.md`. Archive it with the `openspec-archive-change` skill, which merges the delta into `openspec/specs/` and moves the change to `openspec/changes/archive/<date>-<name>/`.
+Non-trivial work is planned as an OpenSpec change under `openspec/changes/<name>/`, using the `spec-driven` schema: `proposal.md` → delta `specs/` → `design.md` → `tasks.md`. Archive it with the `openspec-archive-change` skill, or with `openspec archive <name> --yes` where the skill isn't installed. Either way the delta is merged into `openspec/specs/` and the change moves to `openspec/changes/archive/<date>-<name>/`.
+
+- `openspec` is a globally installed CLI, not a devDependency.
+- A `MODIFIED` requirement replaces the whole block, so repeat every existing scenario under its exact header. `openspec validate <name> --strict` reports a missing one.
 
 There are two standing specs:
 
 - `linter-rule-coverage`: preset contents, upgrade reconciliation, README sync, and changeset sizing.
-- `dev-tooling-currency`: dev dependencies, pnpm, and the OpenSpec CLI track the latest stable release, and a major bump reconciles its integration points (for example, CI actions pinned to a major version).
+- `dev-tooling-currency`: dev dependencies, pnpm, and the OpenSpec CLI track the latest stable release, and a major bump reconciles its integration points (for example, CI actions pinned to a major version). Its requirement to regenerate OpenSpec skills is outdated: the repo no longer carries them (removed in `8d6e2b1`).
 
 Decisions are recorded in `design.md`; intents and ADRs are discontinued. Archives are never rewritten, so those made under the retired `intent-first` schema still carry `intent.md`, `adr.md`, and dead links. Don't copy that layout.
