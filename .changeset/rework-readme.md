@@ -12,4 +12,5 @@ Rework the README and correct its setup instructions
 - **Installing.** The commands now save exact versions, as Biome recommends. Update Biome and this package together, because the presets can fail to load in a Biome version they weren't written for.
 - **New answers.** How to make warnings fail CI, and what to do when Biome can't find an ignore file or reports an unknown key.
 - **Assist table.** It listed `actions.recommended: true`. The presets set `actions.preset: "recommended"`, the field that replaced it.
+- **Diagram.** The Configurations section now has a Sankey diagram of the rule sets that feed each preset.
 - **Easier to scan.** Long reference tables are collapsed, and the rule descriptions no longer repeat release history.

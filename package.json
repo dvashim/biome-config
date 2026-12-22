@@ -52,8 +52,10 @@
     "check:presets": "node scripts/check-presets.ts",
     "check:publint": "publint --strict",
     "check:rule-metadata": "node scripts/sync-rule-metadata.ts --check",
+    "check:sync-chart": "node scripts/sync-chart.ts --check",
     "check:sync-stable": "node scripts/sync-stable.ts --check",
     "check:types": "tsc --noEmit",
+    "sync-chart": "node scripts/sync-chart.ts",
     "sync-rule-metadata": "node scripts/sync-rule-metadata.ts",
     "sync-stable": "node scripts/sync-stable.ts"
   },

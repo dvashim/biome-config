@@ -18,6 +18,8 @@ export type RuleMetadata = {
   recommended: boolean
   domains: string[]
   languages: string[]
+  /** The domains that turn the rule on when set to `recommended`, if any do. */
+  recommendedBy?: string[]
 }
 
 export type Snapshot = {

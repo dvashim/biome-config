@@ -112,6 +112,10 @@ For format-on-save and inline diagnostics, install Biome's [first-party editor e
 - **With React:** start with `react-balanced`. Move to `react-strict` once your code passes, or to `react-recommended` if you only want Biome's own recommended rules.
 - **Without experimental rules:** use the `-stable` variant of strict or balanced.
 
+![Sankey diagram of where each preset's rules come from. Biome's recommended rules flow into all six presets, and the React rules into every React preset. Optional rules flow into the strict and balanced presets and their -stable variants. Nursery rules flow only into react-balanced and react-strict.](https://raw.githubusercontent.com/dvashim/biome-config/main/assets/presets.svg)
+
+**Recommended** and **React** are the rules that Biome itself recommends, in general and for React. **Optional** rules are stable but off by default in Biome, and **nursery** rules are experimental.
+
 | Preset | `extends` path | Explicit rules | Nursery |
 |--------|----------------|----------------|---------|
 | [Base recommended](#base-recommended) | `@dvashim/biome-config` | Biome recommended only | — |
@@ -483,7 +487,7 @@ A minor release can bring new warnings, so pin the version if your CI fails on t
 Issues and pull requests are welcome. The repo uses [pnpm](https://pnpm.io) and [Changesets](https://github.com/changesets/changesets):
 
 1. `pnpm install`
-2. Edit the presets in `dist/`. They are checked in directly, so there is no build step. After changing `react-strict` or `react-balanced`, run `pnpm sync-stable` to regenerate the `-stable` variants.
+2. Edit the presets in `dist/`. They are checked in directly, so there is no build step. After changing `react-strict` or `react-balanced`, run `pnpm sync-stable` to regenerate the `-stable` variants. Then run `pnpm sync-chart` to redraw the chart.
 3. `pnpm exec biome check --write` to apply formatting and sort keys.
 4. `pnpm run check` to run everything CI runs.
 5. `pnpm changeset` to record a user-facing change. It also commits the changeset.

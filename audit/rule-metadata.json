@@ -90,7 +90,8 @@
       "defaultSeverity": "error",
       "domains": ["types"],
       "languages": ["ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "noArrayForEach": {
       "category": "nursery",
@@ -104,7 +105,8 @@
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noArrayMethodsOnArguments": {
       "category": "nursery",
@@ -139,21 +141,24 @@
       "defaultSeverity": "error",
       "domains": ["astro"],
       "languages": ["astro"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["astro"]
     },
     "noAstroConflictingSetDirectives": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["astro"],
       "languages": ["astro"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["astro"]
     },
     "noAstroSetHtmlDirective": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["astro"],
       "languages": ["astro"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["astro"]
     },
     "noAsyncPromiseExecutor": {
       "category": "suspicious",
@@ -293,7 +298,8 @@
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["js", "jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noClassAssign": {
       "category": "suspicious",
@@ -342,7 +348,8 @@
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noConditionalExpect": {
       "category": "suspicious",
@@ -461,42 +468,48 @@
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "noConvexOldRegisteredFunctionSyntax": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "noConvexProcessEnv": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["json", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "noConvexQueryFilter": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "noConvexTimeOrRandomInQueries": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "noConvexTopOfHourCrons": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "noConvexWrongRuntimeImports": {
       "category": "nursery",
@@ -510,14 +523,16 @@
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["js", "jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noDangerouslySetInnerHtmlWithChildren": {
       "category": "security",
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["js", "jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noDanglingUnderscore": {
       "category": "nursery",
@@ -601,7 +616,8 @@
       "defaultSeverity": "warn",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "noDoneCallback": {
       "category": "style",
@@ -636,14 +652,16 @@
       "defaultSeverity": "error",
       "domains": ["drizzle"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["drizzle"]
     },
     "noDrizzleUpdateWithoutWhere": {
       "category": "suspicious",
       "defaultSeverity": "error",
       "domains": ["drizzle"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["drizzle"]
     },
     "noDuplicateArgumentNames": {
       "category": "correctness",
@@ -727,7 +745,8 @@
       "defaultSeverity": "error",
       "domains": ["project"],
       "languages": ["js", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["project"]
     },
     "noDuplicateFieldDefinitionNames": {
       "category": "correctness",
@@ -825,7 +844,8 @@
       "defaultSeverity": "error",
       "domains": ["test"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["test"]
     },
     "noDuplicateTypeConstituents": {
       "category": "nursery",
@@ -1049,7 +1069,8 @@
       "defaultSeverity": "error",
       "domains": ["test"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["test"]
     },
     "noExtendNative": {
       "category": "nursery",
@@ -1091,14 +1112,16 @@
       "defaultSeverity": "info",
       "domains": ["types"],
       "languages": ["js", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "noFocusedTests": {
       "category": "suspicious",
       "defaultSeverity": "warn",
       "domains": ["test"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["test"]
     },
     "noForEach": {
       "category": "complexity",
@@ -1168,7 +1191,8 @@
       "defaultSeverity": "warn",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "noHeaderScope": {
       "category": "a11y",
@@ -1182,7 +1206,8 @@
       "defaultSeverity": "warn",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "noHexColors": {
       "category": "style",
@@ -1196,14 +1221,16 @@
       "defaultSeverity": "warn",
       "domains": ["test"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["test"]
     },
     "noImgElement": {
       "category": "performance",
       "defaultSeverity": "warn",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "noImmediateMutation": {
       "category": "nursery",
@@ -1427,7 +1454,8 @@
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noJsxPropsBind": {
       "category": "performance",
@@ -1581,7 +1609,8 @@
       "defaultSeverity": "info",
       "domains": ["types"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "noMisusedSpread": {
       "category": "nursery",
@@ -1889,7 +1918,8 @@
       "defaultSeverity": "error",
       "domains": ["playwright"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["playwright"]
     },
     "noPlaywrightNetworkidle": {
       "category": "suspicious",
@@ -1917,7 +1947,8 @@
       "defaultSeverity": "error",
       "domains": ["playwright"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["playwright"]
     },
     "noPlaywrightUselessAwait": {
       "category": "complexity",
@@ -1966,7 +1997,8 @@
       "defaultSeverity": "warn",
       "domains": ["project"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["project"]
     },
     "noProcessEnv": {
       "category": "style",
@@ -2029,7 +2061,8 @@
       "defaultSeverity": "error",
       "domains": ["qwik"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik"]
     },
     "noReactDirectStateMutation": {
       "category": "nursery",
@@ -2050,7 +2083,8 @@
       "defaultSeverity": "error",
       "domains": ["reactNative"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["reactNative"]
     },
     "noReactNativeLiteralColors": {
       "category": "style",
@@ -2064,14 +2098,16 @@
       "defaultSeverity": "error",
       "domains": ["reactNative"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["reactNative"]
     },
     "noReactObjectTypeAsDefaultProp": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noReactPropAssignments": {
       "category": "correctness",
@@ -2085,14 +2121,16 @@
       "defaultSeverity": "warn",
       "domains": ["qwik", "solid"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik", "solid"]
     },
     "noReactStringRefs": {
       "category": "suspicious",
       "defaultSeverity": "warn",
       "domains": ["react"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noRedeclare": {
       "category": "suspicious",
@@ -2148,7 +2186,8 @@
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "noRestrictedDependencies": {
       "category": "nursery",
@@ -2211,7 +2250,8 @@
       "defaultSeverity": "warn",
       "domains": ["test"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["test"]
     },
     "noRootType": {
       "category": "style",
@@ -2400,49 +2440,56 @@
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteAsyncStore": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteAtDebugTags": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteAtHtmlTags": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteBindValueOnCheckableInputs": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteClassDirective": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteExportLet": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteIgnoredUnsubscribe": {
       "category": "nursery",
@@ -2456,14 +2503,16 @@
       "defaultSeverity": "warn",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteInternal": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteLegacyConst": {
       "category": "nursery",
@@ -2477,21 +2526,24 @@
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteUnnecessaryStateWrap": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvelteUselessDerivedBy": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "noSvgWithoutTitle": {
       "category": "a11y",
@@ -2533,21 +2585,24 @@
       "defaultSeverity": "warn",
       "domains": ["tailwind"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tailwind"]
     },
     "noTailwindLegacyImportant": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tailwind"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tailwind"]
     },
     "noTailwindLegacyUtilities": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tailwind"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tailwind"]
     },
     "noTailwindRawColors": {
       "category": "nursery",
@@ -2575,21 +2630,24 @@
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
       "languages": ["js", "svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery"]
     },
     "noTanstackQueryUnstableDeps": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery"]
     },
     "noTanstackQueryVoidQueryFn": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["tanstackQuery", "types"],
       "languages": ["js", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery", "types"]
     },
     "noTemplateCurlyInString": {
       "category": "suspicious",
@@ -2694,7 +2752,8 @@
       "defaultSeverity": "warn",
       "domains": ["turborepo"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["turborepo"]
     },
     "noUndeclaredVariables": {
       "category": "correctness",
@@ -2848,7 +2907,8 @@
       "defaultSeverity": "error",
       "domains": ["project"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["project"]
     },
     "noUnresolvedImports": {
       "category": "correctness",
@@ -2883,7 +2943,8 @@
       "defaultSeverity": "error",
       "domains": ["types"],
       "languages": ["ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "noUnsafeNegation": {
       "category": "suspicious",
@@ -2932,7 +2993,8 @@
       "defaultSeverity": "info",
       "domains": ["types"],
       "languages": ["ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "noUntrustedLicenses": {
       "category": "suspicious",
@@ -3009,7 +3071,8 @@
       "defaultSeverity": "warn",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "noUselessAssignment": {
       "category": "nursery",
@@ -3177,7 +3240,8 @@
       "defaultSeverity": "warn",
       "domains": ["project"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["project"]
     },
     "noUselessRegexBackrefs": {
       "category": "suspicious",
@@ -3261,7 +3325,8 @@
       "defaultSeverity": "warn",
       "domains": ["types"],
       "languages": ["ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "noUselessTypeConstraint": {
       "category": "complexity",
@@ -3331,42 +3396,48 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueAsyncComputed": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueBooleanDefault": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueChildContent": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueComputedPropertiesInData": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueComputedPropertyCall": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueContentOutsideBlock": {
       "category": "nursery",
@@ -3380,7 +3451,8 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDefineModelDefault": {
       "category": "nursery",
@@ -3394,147 +3466,168 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedDeleteSet": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedDestroyedLifecycle": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedEventsApi": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedFilter": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedFunctionalTemplate": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedHtmlElementIs": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedInlineTemplate": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedListeners": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedModelDefinition": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedPropsDefaultThis": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedRouterLinkTagProp": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedScopeAttribute": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedScopedSlots": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedSlotAttribute": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedSlotScope": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedVBindSync": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedVIs": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDeprecatedVOnNativeModifier": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDuplicateKeys": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueDuplicateVElseIf": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueExcessiveProps": {
       "category": "nursery",
@@ -3548,42 +3641,48 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueExposeAfterAwait": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueImportCompilerMacros": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueLifecycleAfterAwait": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueLoneTemplate": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueMixin": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueMultipleObjectsInClass": {
       "category": "nursery",
@@ -3597,14 +3696,16 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueMutatingProps": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueNegationElse": {
       "category": "nursery",
@@ -3625,7 +3726,8 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueRefObjectReactivityLoss": {
       "category": "nursery",
@@ -3639,21 +3741,24 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueReservedKeys": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueReservedProps": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueRestrictedCallAfterAwait": {
       "category": "nursery",
@@ -3681,7 +3786,8 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueSetupPropsReactivityLoss": {
       "category": "correctness",
@@ -3702,28 +3808,32 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueTemplateKey": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueTemplateShadow": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueTextareaMustache": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueThisInBeforeRouteEnter": {
       "category": "nursery",
@@ -3737,7 +3847,8 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueUndeclaredDirectives": {
       "category": "nursery",
@@ -3751,7 +3862,8 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueUndeclaredProperties": {
       "category": "nursery",
@@ -3772,7 +3884,8 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueUnusedRefs": {
       "category": "nursery",
@@ -3786,7 +3899,8 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueUselessVBind": {
       "category": "nursery",
@@ -3800,28 +3914,32 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueVHtml": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueVIfWithVFor": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueVOnNumberValues": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueVText": {
       "category": "nursery",
@@ -3835,14 +3953,16 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noVueWatchAfterAwait": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "noWith": {
       "category": "suspicious",
@@ -4073,14 +4193,16 @@
       "defaultSeverity": "warn",
       "domains": ["biomePlugin"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["biomePlugin"]
     },
     "useBiomeTopLevelTypes": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["biomePlugin"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["biomePlugin"]
     },
     "useBlockStatementOverIife": {
       "category": "nursery",
@@ -4346,21 +4468,24 @@
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "useConvexArgsValidator": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["convex"],
       "languages": ["js", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "useConvexExplicitTableIds": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["convex"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["convex"]
     },
     "useCustomErrorDefinition": {
       "category": "nursery",
@@ -4486,14 +4611,16 @@
       "defaultSeverity": "error",
       "domains": ["next", "react"],
       "languages": ["js", "jsx", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next", "react"]
     },
     "useExhaustiveSwitchCases": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["types"],
       "languages": ["ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "useExpect": {
       "category": "suspicious",
@@ -4682,7 +4809,8 @@
       "defaultSeverity": "info",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "useGraphqlNamedOperations": {
       "category": "correctness",
@@ -4724,7 +4852,8 @@
       "defaultSeverity": "error",
       "domains": ["next", "react"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next", "react"]
     },
     "useHtmlLang": {
       "category": "a11y",
@@ -4752,7 +4881,8 @@
       "defaultSeverity": "error",
       "domains": ["qwik"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik"]
     },
     "useImportExtensions": {
       "category": "correctness",
@@ -4794,7 +4924,8 @@
       "defaultSeverity": "error",
       "domains": ["next"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["next"]
     },
     "useInputName": {
       "category": "style",
@@ -4843,7 +4974,8 @@
       "defaultSeverity": "error",
       "domains": ["qwik", "react"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik", "react"]
     },
     "useKeyWithClickEvents": {
       "category": "a11y",
@@ -5130,7 +5262,8 @@
       "defaultSeverity": "error",
       "domains": ["playwright"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["playwright"]
     },
     "usePromiseParamNames": {
       "category": "nursery",
@@ -5151,35 +5284,40 @@
       "defaultSeverity": "error",
       "domains": ["qwik"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik"]
     },
     "useQwikLoaderLocation": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["qwik"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik"]
     },
     "useQwikMethodUsage": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["qwik"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik"]
     },
     "useQwikValidLexicalScope": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["qwik"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["qwik"]
     },
     "useReactAsyncServerFunction": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["react"],
       "languages": ["js", "jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react"]
     },
     "useReactCompiler": {
       "category": "nursery",
@@ -5214,14 +5352,16 @@
       "defaultSeverity": "error",
       "domains": ["reactNative"],
       "languages": ["js", "jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["reactNative"]
     },
     "useReactNativeValidPlatformColors": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["reactNative"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["reactNative"]
     },
     "useReadonlyClassProperties": {
       "category": "style",
@@ -5277,7 +5417,8 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["astro", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useSelfClosingElements": {
       "category": "style",
@@ -5417,49 +5558,56 @@
       "defaultSeverity": "info",
       "domains": ["types"],
       "languages": ["ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["types"]
     },
     "useSvelteEventDispatcherTypes": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "useSvelteKitResolve": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["js", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "useSvelteKitRuneImports": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["svelte"],
       "languages": ["js", "svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "useSvelteReactiveClasses": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "useSvelteRequireEachKey": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "useSvelteShorthandDirective": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["svelte"],
       "languages": ["svelte"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["svelte"]
     },
     "useSvelteStoreInitialValue": {
       "category": "nursery",
@@ -5501,42 +5649,48 @@
       "defaultSeverity": "info",
       "domains": ["tailwind"],
       "languages": ["jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tailwind"]
     },
     "useTanstackQueryExhaustiveDependencies": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["tanstackQuery"],
       "languages": ["js", "ts"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery"]
     },
     "useTanstackQueryInfiniteQueryPropertyOrder": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery"]
     },
     "useTanstackQueryMutationPropertyOrder": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery"]
     },
     "useTanstackQueryQueryOptions": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["tanstackQuery"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["tanstackQuery"]
     },
     "useTanstackQueryStableQueryClient": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["react", "tanstackQuery"],
       "languages": ["js", "jsx"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["react", "tanstackQuery"]
     },
     "useTemplate": {
       "category": "style",
@@ -5704,7 +5858,8 @@
       "defaultSeverity": "error",
       "domains": ["project"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["project"]
     },
     "useValidTestTitle": {
       "category": "nursery",
@@ -5732,14 +5887,16 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["js"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueBlockOrder": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueBooleanPropTypeFirst": {
       "category": "nursery",
@@ -5753,14 +5910,16 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueComputedPropertyReturn": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueConsistentBooleanPropStyle": {
       "category": "nursery",
@@ -5795,14 +5954,16 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueConsistentVBindStyle": {
       "category": "style",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueConsistentVForDelimiter": {
       "category": "nursery",
@@ -5823,14 +5984,16 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueConsistentVSlotStyle": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueDefaultExport": {
       "category": "nursery",
@@ -5844,7 +6007,8 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueDefineMacrosOrder": {
       "category": "style",
@@ -5858,7 +6022,8 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueDefinePropsDestructuring": {
       "category": "nursery",
@@ -5872,7 +6037,8 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueEmitValidator": {
       "category": "nursery",
@@ -5886,7 +6052,8 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueMacroVariableName": {
       "category": "nursery",
@@ -5907,28 +6074,32 @@
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueNextTickPromise": {
       "category": "style",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueOneComponentPerFile": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["js", "vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVuePropTypeConstructor": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueRegisteredComponentNameCasing": {
       "category": "nursery",
@@ -5942,14 +6113,16 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueSeparateStaticClass": {
       "category": "nursery",
       "defaultSeverity": "info",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueSingleEventPayload": {
       "category": "nursery",
@@ -5970,7 +6143,8 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueTemplateRef": {
       "category": "nursery",
@@ -5984,7 +6158,8 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueTypedObjectProps": {
       "category": "nursery",
@@ -5998,7 +6173,8 @@
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueTypedRef": {
       "category": "nursery",
@@ -6012,161 +6188,184 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidDefaultProp": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidDefineEmits": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidDefineOptions": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidDefineProps": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidNextTick": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidTemplateRoot": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVBind": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVCloak": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVElse": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVElseIf": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVFor": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVHtml": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVIf": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVIs": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVMemo": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVModel": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVOn": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVOnce": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVPre": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVShow": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVSlot": {
       "category": "nursery",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueValidVText": {
       "category": "correctness",
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueVapor": {
       "category": "performance",
@@ -6180,21 +6379,24 @@
       "defaultSeverity": "error",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueVModel": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useVueVOnExact": {
       "category": "nursery",
       "defaultSeverity": "warn",
       "domains": ["vue"],
       "languages": ["vue"],
-      "recommended": false
+      "recommended": false,
+      "recommendedBy": ["vue"]
     },
     "useWhile": {
       "category": "complexity",

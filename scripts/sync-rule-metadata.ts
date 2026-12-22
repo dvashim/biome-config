@@ -275,6 +275,7 @@ function parseExplain(report: string): RuleMetadata | undefined {
   let defaultSeverity: string | undefined
   let recommended = false
   const domains: string[] = []
+  const recommendedBy: string[] = []
   const languages = new Set<string>()
   let inDomains = false
   let openFence: string | undefined
@@ -294,6 +295,9 @@ function parseExplain(report: string): RuleMetadata | undefined {
 
     const domain = line.match(/^- Name: (.+)$/)
     if (inDomains && domain?.[1]) domains.push(domain[1])
+    if (line === '- The rule is recommended for this domain') {
+      recommendedBy.push(...domains.slice(-1))
+    }
 
     const [, fence, info = ''] = line.match(/^(`{3,}|~{3,})(.*)$/) ?? []
     if (openFence) {
@@ -319,6 +323,7 @@ function parseExplain(report: string): RuleMetadata | undefined {
     recommended,
     domains: domains.sort(),
     languages: [...languages].sort(),
+    ...(recommendedBy.length > 0 && { recommendedBy: recommendedBy.sort() }),
   }
 }
 
