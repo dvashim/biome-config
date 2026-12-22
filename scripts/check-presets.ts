@@ -406,39 +406,62 @@ const readme = await readText('README.md')
   const total = relaxations.length
   const stable = stableRelaxations.length
 
-  const checkPhrase = (
-    pattern: RegExp,
-    expected: number,
-    what: string
-  ): void => {
-    const found = readme.match(pattern)?.[1]
-    if (found === undefined) problems.push(`README has no ${what} to check`)
-    else if (Number(found) !== expected) {
+  // Every count the prose publishes, by the words around it. A phrase that no
+  // longer matches is a problem too: rewording must not retire its check.
+  const stableEntries = listed.get(STRICT_STABLE) as Entry[]
+  const stableCategories = new Set(stableEntries.map((e) => e.category)).size
+  const nurseryRelaxed = total - stable
+  const phrases: [pattern: RegExp, expected: number, what: string][] = [
+    [
+      /up to (\d+) explicitly configured rules/g,
+      strictEntries.length,
+      'explicitly configured rules in the ladder bullet',
+    ],
+    [
+      /explicitly configures \*\*(\d+) rules\*\*/g,
+      strictEntries.length,
+      'rules in the strict section',
+    ],
+    [
+      /\*\*\d+ rules\*\* across (\d+) categories/g,
+      counts.size,
+      'categories in the strict section',
+    ],
+    [
+      /— (\d+) rules across/g,
+      stableEntries.length,
+      'rules in the strict-stable section',
+    ],
+    [
+      /— \d+ rules across (\d+) categories/g,
+      stableCategories,
+      'categories in the strict-stable section',
+    ],
+    [
+      /— (\d+) rules, with/g,
+      (listed.get(BALANCED_STABLE) as Entry[]).length,
+      'rules in the balanced-stable section',
+    ],
+    [/\*\*(\d+) targeted relaxations\*\*/g, total, 'targeted relaxations'],
+    [/Of the (\d+) relaxations/g, total, 'relaxations (stable note)'],
+    [/(\d+) live in stable categories/g, stable, 'stable relaxations'],
+    [/other (\d+) live in `nursery`/g, nurseryRelaxed, 'nursery relaxations'],
+    [
+      /with the (\d+) stable-category relaxations/g,
+      stable,
+      'stable-category relaxations',
+    ],
+  ]
+  for (const [pattern, expected, what] of phrases) {
+    const published = [...readme.matchAll(pattern)].map((m) => Number(m[1]))
+    if (published.length === 0) problems.push(`README has no ${what} to check`)
+    for (const count of published) {
+      if (count === expected) continue
       problems.push(
-        `README says ${found} ${what}, the presets have ${expected}`
+        `README says ${count} ${what}, the presets have ${expected}`
       )
     }
   }
-  checkPhrase(
-    /\*\*(\d+) targeted relaxations\*\*/,
-    total,
-    'targeted relaxations'
-  )
-  checkPhrase(/of the (\d+) relaxations/, total, 'relaxations (stable note)')
-  checkPhrase(/those (\d+) apply in/, stable, 'stable relaxations')
-  checkPhrase(
-    /with the (\d+) stable-category relaxations/,
-    stable,
-    'stable-category relaxations'
-  )
-  // The ladder bullet publishes react-strict's total in prose, well away from
-  // the table that publishes it again. Both are checked; neither stands in for
-  // the other.
-  checkPhrase(
-    /up to (\d+) explicitly configured rules/,
-    strictEntries.length,
-    'explicitly configured rules in the ladder bullet'
-  )
 
   // The Configurations table is the README's published inventory of the ladder.
   // Read it structurally — count columns located by header name, each row keyed
@@ -541,18 +564,6 @@ const readme = await readText('README.md')
       if (!documented.has(path)) {
         problems.push(`README table has no row for ${path}, which is published`)
       }
-    }
-  }
-
-  const stableCount = entriesOf(presets.get(STRICT_STABLE) as Preset).length
-  for (const match of readme.matchAll(
-    /— (\d+) rules(?: across (\d+) categories)?/g
-  )) {
-    if (Number(match[1]) !== stableCount) {
-      problems.push(
-        `README says a -stable preset has ${match[1]} rules, `
-          + `${STRICT_STABLE} lists ${stableCount}`
-      )
     }
   }
 
