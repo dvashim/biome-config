@@ -1,11 +1,20 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import {
+  activeViaRecommended,
+  type Entry,
+  entriesOf,
+  levelOf,
+  NURSERY,
+  type Preset,
+  pinnedVersion,
+  type RuleMetadata,
+  type RuleValue,
+  readJson,
+  readText,
+  SNAPSHOT,
+  type Snapshot,
+} from './shared.ts'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-
-const SNAPSHOT = 'audit/rule-metadata.json'
 const LEDGER = 'audit/rule-exclusions.json'
 const PACKAGE = 'package.json'
 const STRICT = 'dist/biome.react-strict.json'
@@ -85,9 +94,6 @@ const IN_SCOPE_DOMAINS = new Set([
   'test',
 ])
 
-/** `recommended: true` never activates nursery, whatever `biome explain` reports. */
-const NURSERY = 'nursery'
-
 /**
  * Header cells of the two count columns in the README's Configurations table.
  * The table is located by these rather than by position, so reordering a column
@@ -96,26 +102,9 @@ const NURSERY = 'nursery'
 const RULES_COLUMN = 'Explicit rules'
 const NURSERY_COLUMN = 'Nursery'
 
-type RuleMetadata = {
-  category: string
-  defaultSeverity: string
-  recommended: boolean
-  domains: string[]
-  languages: string[]
-}
-
-type Snapshot = { biomeVersion: string; rules: Record<string, RuleMetadata> }
 type PackageJson = { name: string; exports: Record<string, string> }
 type LedgerEntry = { direction: 'in' | 'out'; reason: string }
 type Ledger = { rules: Record<string, LedgerEntry> }
-type RuleValue = string | { level?: string; options?: unknown }
-type Preset = {
-  $schema?: string
-  assist?: { actions?: Record<string, unknown> }
-  linter?: { rules?: Record<string, unknown> }
-}
-
-type Entry = { rule: string; category: string; value: RuleValue }
 
 const failures: string[] = []
 
@@ -130,50 +119,27 @@ function fail(): never {
   process.exit(1)
 }
 
-async function readJson<T>(relPath: string): Promise<T> {
-  return JSON.parse(await readFile(resolve(root, relPath), 'utf8')) as T
-}
-
-/** Flattens `linter.rules` into entries, skipping `domains` and `preset`. */
-function entriesOf(preset: Preset): Entry[] {
-  const out: Entry[] = []
-  for (const [category, value] of Object.entries(preset.linter?.rules ?? {})) {
-    if (category === 'domains' || typeof value !== 'object' || value === null) {
-      continue
-    }
-    for (const [rule, setting] of Object.entries(
-      value as Record<string, RuleValue>
-    )) {
-      out.push({ rule, category, value: setting })
-    }
-  }
-  return out
-}
-
-function levelOf(value: RuleValue): string | undefined {
-  return typeof value === 'string' ? value : value.level
-}
-
 function hasOptions(value: RuleValue): boolean {
   return typeof value !== 'string' && value.options !== undefined
 }
 
-/**
- * Whether `recommended: true` activates the rule: recommended, domain-free, and
- * outside `nursery`. `biome explain` reports some nursery rules as recommended
- * — 11 of 119 in 2.5.14 — but the recommended set never activates nursery. Both
- * Coverage and Redundancy ask this one question, so they share one answer: when
- * Coverage asked it without the category, three of the six rules 2.5.14 added
- * would have passed unlisted, active in no preset.
- */
-function activeViaRecommended(meta: RuleMetadata): boolean {
+function allIn(values: string[], set: ReadonlySet<string>): boolean {
+  return values.length > 0 && values.every((value) => set.has(value))
+}
+
+/** Whether the rule's domains, or its example languages, are all excluded. */
+function derivedOut({ domains, languages }: RuleMetadata): boolean {
   return (
-    meta.recommended && meta.domains.length === 0 && meta.category !== NURSERY
+    allIn(domains, EXCLUDED_DOMAINS) || allIn(languages, EXCLUDED_LANGUAGES)
   )
 }
 
-function pinnedVersion(schema: string | undefined): string | undefined {
-  return schema?.match(/schemas\/([^/]+)\/schema\.json/)?.[1]
+/** Whether any of the rule's example languages or domains is in scope. */
+function derivedIn({ domains, languages }: RuleMetadata): boolean {
+  return (
+    languages.some((language) => IN_SCOPE_LANGUAGES.has(language))
+    || domains.some((domain) => IN_SCOPE_DOMAINS.has(domain))
+  )
 }
 
 /** Cells of a markdown table row, less the empties the outer pipes produce. */
@@ -255,14 +221,16 @@ const SCHEMA_PINNED = [...new Set(publishedPresets.values()), ROOT_CONFIG]
 }
 
 const presets = new Map<string, Preset>()
-for (const path of SCHEMA_PINNED)
-  presets.set(path, await readJson<Preset>(path))
+const listed = new Map<string, Entry[]>()
+for (const path of SCHEMA_PINNED) {
+  const preset = await readJson<Preset>(path)
+  presets.set(path, preset)
+  listed.set(path, entriesOf(preset))
+}
 
-const strict = presets.get(STRICT) as Preset
-const balanced = presets.get(BALANCED) as Preset
-const strictEntries = entriesOf(strict)
+const strictEntries = listed.get(STRICT) as Entry[]
 const strictRules = new Set(strictEntries.map((entry) => entry.rule))
-const readme = await readFile(resolve(root, 'README.md'), 'utf8')
+const readme = await readText('README.md')
 
 // --- 1. Coverage ------------------------------------------------------------
 // Every rule the target release declares must be accounted for. A rule that is
@@ -273,16 +241,7 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
   for (const [rule, meta] of Object.entries(snapshot.rules)) {
     if (strictRules.has(rule)) continue
     if (activeViaRecommended(meta)) continue
-    if (
-      meta.domains.length > 0
-      && meta.domains.every((domain) => EXCLUDED_DOMAINS.has(domain))
-    )
-      continue
-    if (
-      meta.languages.length > 0
-      && meta.languages.every((language) => EXCLUDED_LANGUAGES.has(language))
-    )
-      continue
+    if (derivedOut(meta)) continue
     if (ledger.rules[rule]?.direction === 'out') continue
     unclassified.push(
       `${rule} (${meta.category}, domains: ${meta.domains.join('/') || 'none'}, `
@@ -308,17 +267,9 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
       )
       continue
     }
-    const derivedOut =
-      (meta.domains.length > 0
-        && meta.domains.every((domain) => EXCLUDED_DOMAINS.has(domain)))
-      || (meta.languages.length > 0
-        && meta.languages.every((language) => EXCLUDED_LANGUAGES.has(language)))
-    const derivedIn =
-      meta.languages.some((language) => IN_SCOPE_LANGUAGES.has(language))
-      || meta.domains.some((domain) => IN_SCOPE_DOMAINS.has(domain))
-
-    if (entry.direction === 'out' && derivedOut) redundantLedger.push(rule)
-    if (entry.direction === 'in' && derivedIn) redundantLedger.push(rule)
+    if (entry.direction === 'out' ? derivedOut(meta) : derivedIn(meta)) {
+      redundantLedger.push(rule)
+    }
     if (entry.direction === 'out' && strictRules.has(rule)) {
       contradictedLedger.push(`${rule}: recorded out of scope, but listed`)
     }
@@ -335,7 +286,7 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
   const misplaced: string[] = []
   const unknown: string[] = []
   for (const path of RULE_PRESETS) {
-    for (const entry of entriesOf(presets.get(path) as Preset)) {
+    for (const entry of listed.get(path) as Entry[]) {
       const meta = snapshot.rules[entry.rule]
       if (!meta) {
         unknown.push(`${path}: ${entry.rule}`)
@@ -360,7 +311,7 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
 {
   const redundant: string[] = []
   for (const path of RULE_PRESETS) {
-    for (const entry of entriesOf(presets.get(path) as Preset)) {
+    for (const entry of listed.get(path) as Entry[]) {
       const meta = snapshot.rules[entry.rule]
       if (!meta || !activeViaRecommended(meta)) continue
       if (hasOptions(entry.value)) continue
@@ -372,7 +323,7 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
       }
     }
   }
-  report('redundancy: entries implied by `recommended: true`', redundant)
+  report('redundancy: entries implied by `"preset": "recommended"`', redundant)
 }
 
 // --- 5. Preset parity --------------------------------------------------------
@@ -382,10 +333,8 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
     [STRICT, BALANCED],
     [STRICT_STABLE, BALANCED_STABLE],
   ] as const) {
-    const left = new Set(entriesOf(presets.get(a) as Preset).map((e) => e.rule))
-    const right = new Set(
-      entriesOf(presets.get(b) as Preset).map((e) => e.rule)
-    )
+    const left = new Set((listed.get(a) as Entry[]).map((e) => e.rule))
+    const right = new Set((listed.get(b) as Entry[]).map((e) => e.rule))
     for (const rule of left) {
       if (!right.has(rule)) mismatches.push(`${rule}: in ${a}, not in ${b}`)
     }
@@ -446,10 +395,13 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
     }
   }
 
-  const relaxations = strictEntries.filter((entry) => {
-    const other = entriesOf(balanced).find((e) => e.rule === entry.rule)
-    return JSON.stringify(other?.value) !== JSON.stringify(entry.value)
-  })
+  const balancedValues = new Map(
+    (listed.get(BALANCED) as Entry[]).map((e) => [e.rule, e.value])
+  )
+  const relaxations = strictEntries.filter(
+    ({ rule, value }) =>
+      JSON.stringify(balancedValues.get(rule)) !== JSON.stringify(value)
+  )
   const stableRelaxations = relaxations.filter((e) => e.category !== NURSERY)
   const total = relaxations.length
   const stable = stableRelaxations.length
@@ -532,15 +484,14 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
       // map. Kept because a cast here is what turned a disagreement between the
       // two into a stack trace instead of a finding, and the next caller to index
       // this map from a different list should get a message, not a crash.
-      const preset = presets.get(path)
-      if (preset === undefined) {
+      const entries = listed.get(path)
+      if (entries === undefined) {
         problems.push(
           `${path} is exported but was not loaded — the pinned-file list and `
             + 'the export map disagree'
         )
         continue
       }
-      const entries = entriesOf(preset)
       const nursery = entries.filter((e) => e.category === NURSERY).length
       const relaxed = relaxedByPreset.get(path) ?? 0
       const published = publishedCounts(cells[rulesAt] ?? '')
@@ -653,14 +604,11 @@ const readme = await readFile(resolve(root, 'README.md'), 'utf8')
 {
   const outOfScope: string[] = []
   for (const path of RULE_PRESETS) {
-    for (const entry of entriesOf(presets.get(path) as Preset)) {
+    for (const entry of listed.get(path) as Entry[]) {
       const meta = snapshot.rules[entry.rule]
       if (!meta) continue // reported by the rule-existence invariant
       if (ledger.rules[entry.rule]?.direction === 'in') continue
-      const inScope =
-        meta.languages.some((language) => IN_SCOPE_LANGUAGES.has(language))
-        || meta.domains.some((domain) => IN_SCOPE_DOMAINS.has(domain))
-      if (inScope) continue
+      if (derivedIn(meta)) continue
       outOfScope.push(
         `${path}: ${entry.rule} (languages: ${meta.languages.join('/') || 'none'}, `
           + `domains: ${meta.domains.join('/') || 'none'})`

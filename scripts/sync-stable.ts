@@ -1,28 +1,20 @@
 #!/usr/bin/env node
-import { execFile } from 'node:child_process'
-import { readFile, writeFile } from 'node:fs/promises'
-import { dirname, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+import { writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import {
+  biomeExecutable,
+  INSTALLED_BIOME,
+  readJson,
+  readText,
+  root,
+  run,
+} from './shared.ts'
 
 const PAIRS = [
   ['dist/biome.react-strict.json', 'dist/biome.react-strict-stable.json'],
   ['dist/biome.react-balanced.json', 'dist/biome.react-balanced-stable.json'],
 ] as const
-
-const execFileAsync = promisify(execFile)
-
-function biomeFormat(text: string, virtualPath: string): Promise<string> {
-  const promise = execFileAsync(
-    'pnpm',
-    ['exec', 'biome', 'format', `--stdin-file-path=${virtualPath}`],
-    { cwd: root }
-  )
-  promise.child.stdin?.end(text)
-  return promise.then(({ stdout }) => stdout)
-}
 
 function addSectionBreaks(text: string): string {
   const lines = text.split('\n')
@@ -45,30 +37,31 @@ type BiomeConfig = {
   linter?: { rules?: { nursery?: unknown } }
 }
 
-async function deriveStable(srcAbs: string, destAbs: string): Promise<string> {
-  const obj = JSON.parse(await readFile(srcAbs, 'utf8')) as BiomeConfig
-  delete obj.linter?.rules?.nursery
-  const naive = `${JSON.stringify(obj, null, 2)}\n`
-  const formatted = await biomeFormat(naive, relative(root, destAbs))
+const { values: options } = parseArgs({
+  options: { check: { default: false, type: 'boolean' } },
+})
+const biome = await biomeExecutable(INSTALLED_BIOME)
+
+async function deriveStable(source: string, target: string): Promise<string> {
+  const config = await readJson<BiomeConfig>(source)
+  delete config.linter?.rules?.nursery
+  const formatted = await run(
+    [biome, 'format', `--stdin-file-path=${target}`],
+    `${JSON.stringify(config, null, 2)}\n`
+  )
   return addSectionBreaks(formatted)
 }
 
-const check = process.argv.includes('--check')
 let drift = false
 
-for (const [srcRel, destRel] of PAIRS) {
-  const src = resolve(root, srcRel)
-  const dest = resolve(root, destRel)
-  const expected = await deriveStable(src, dest)
-  if (check) {
-    const actual = await readFile(dest, 'utf8')
-    if (actual !== expected) {
-      console.error(`drift: ${destRel} is out of sync with ${srcRel}`)
-      drift = true
-    }
-  } else {
-    await writeFile(dest, expected)
-    console.log(`wrote ${destRel}`)
+for (const [source, target] of PAIRS) {
+  const expected = await deriveStable(source, target)
+  if (!options.check) {
+    await writeFile(resolve(root, target), expected)
+    console.log(`wrote ${target}`)
+  } else if ((await readText(target)) !== expected) {
+    console.error(`drift: ${target} is out of sync with ${source}`)
+    drift = true
   }
 }
 
