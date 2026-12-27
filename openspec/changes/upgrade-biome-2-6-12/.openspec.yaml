@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-12-27
+goal: "Target Biome 2.6.12: add 14 nursery rules and drop the removed noArrayForEach."
