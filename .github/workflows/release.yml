@@ -33,7 +33,26 @@ jobs:
       - run: pnpm ci
       - run: pnpm run check
 
+      # npm can take over a minute to list a version it has accepted. Until then,
+      # another push to main would publish that version again and fail with a 409.
+      # Runs never overlap, and the one that publishes a version also pushes its
+      # tag, so the tag tells whether a version is out.
+      - name: Check whether there is anything to release
+        id: release
+        run: |
+          tag="v$(jq -r .version package.json)"
+          if compgen -G ".changeset/*.md" > /dev/null; then
+            echo "Changesets are pending."
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          elif git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+            echo "$tag is already released, and no changesets are pending."
+          else
+            echo "$tag is not released yet."
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create Release Pull Request or Publish to npm
+        if: steps.release.outputs.needed == 'true'
         id: changesets
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
