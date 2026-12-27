@@ -13,9 +13,9 @@ Clause (a) is a **disjunction** and SHALL be evaluated as one: a rule qualifies
 through its target language *or* through its domains. The domains named there are
 not an exhaustive list of the domains the presets may carry — Biome declares
 others, including `types`, `playwright`, `drizzle`, `tailwind`, `tanstackQuery`,
-`turborepo`, `convex`, and `biomePlugin` — so a rule belonging only to an unnamed
-domain is in scope whenever its target language qualifies, and SHALL NOT be
-treated as out of scope on the strength of its domain alone.
+`turborepo`, `convex`, `biomePlugin`, and `github` — so a rule belonging only to
+an unnamed domain is in scope whenever its target language qualifies, and SHALL
+NOT be treated as out of scope on the strength of its domain alone.
 
 SCSS is named in clause (a) in its own right. Biome tags SCSS examples separately
 from CSS, so naming CSS alone would leave a rule documented only in SCSS neither in
@@ -271,6 +271,10 @@ When Biome reclassifies a rule that the presets list under `nursery` into anothe
 
 When a Biome upgrade renames a listed rule, the presets SHALL replace the old name with the new name while preserving the assigned severity and options. When an upgrade removes a listed rule with no replacement, the presets SHALL drop it.
 
+When an upgrade removes a listed rule in favour of another rule the presets already
+list, the presets SHALL drop the removed entry and SHALL leave the other rule's
+severity and options unchanged.
+
 #### Scenario: Rule renamed across versions
 
 - **WHEN** a listed rule was renamed in the target Biome version (e.g. `noMultiStr` → `noMultilineString`)
@@ -280,6 +284,15 @@ When a Biome upgrade renames a listed rule, the presets SHALL replace the old na
 
 - **WHEN** a listed rule no longer exists in the target version and has no successor
 - **THEN** it is removed from both presets
+
+#### Scenario: Rule removed in favour of one already listed
+
+- **WHEN** a listed rule no longer exists in the target version, and Biome points
+  its users to another rule the presets already list (e.g. `noArrayForEach`,
+  removed in favour of `noForEach`)
+- **THEN** its entry is removed from both presets, and the other rule keeps the
+  severity and options each preset already gives it, even where the removed rule's
+  severity was different
 
 ### Requirement: Severity convention for added rules
 
