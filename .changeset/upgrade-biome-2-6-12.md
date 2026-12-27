@@ -1,0 +1,63 @@
+---
+"@dvashim/biome-config": minor
+---
+
+Target Biome 2.6.12: add 14 nursery rules and drop `noArrayForEach`, which Biome removed
+
+- **`react-strict` and `react-balanced` now need Biome 2.6.12.** They list 14 rules that 2.6.11 doesn't have, so there they stop with `Found an unknown key` before checking anything. Release 1.23.1 stops the same way on 2.6.12, because it lists `noArrayForEach`. Update `@biomejs/biome` together with this package. `recommended`, `react-recommended`, and both `-stable` variants change no rule and load on either version. On 2.6.11 they print a notice that the schema version differs, which fails nothing.
+- **`noArrayForEach` is gone.** Biome removed it in favor of `noForEach`, which both presets already list at `warn`.
+  - If your own `biome.json` names `noArrayForEach`, Biome 2.6.12 rejects it with the same error. Delete the entry. `biome migrate --write` renames it to `noForEach` instead and keeps its level, so an `"off"` would turn `noForEach` off too.
+  - `react-strict` no longer reports `forEach` calls that use the index, such as `items.forEach((item, index) => …)`. `noForEach` allows them and has no option to report them.
+- **14 nursery rules**, all at `warn` in `react-strict`. Each was run against fixtures under 2.6.12.
+  - JavaScript and TypeScript: `noDeclarationsBeforeEarlyExit`, `noDuplicateLogicalOperands`, `noExcessiveNestedCalls`, `noMisleadingLineBreaks`, `noMismatchedAccessorTypes` and `noMismatchedArraySpreadFallback`.
+  - Type-aware: `noArrayReverse` and `useAsyncPromiseFunction`.
+  - JSX and HTML: `useFormMethod` and `useSvgViewBox`.
+  - Playwright: `usePlaywrightWebFirstAssertions`. It needs an import from `@playwright/test`, so other projects get no reports.
+  - GitHub Actions: `useGithubActionsWorkflowJobName`, `useGithubActionsWorkflowName` and `useGithubActionsWorkflowStepName`. They check the files in `.github/workflows`, not composite actions.
+
+  Worth knowing before you upgrade, in both presets:
+  - `noMisleadingLineBreaks` reports a line that starts with `(`, `[`, a template literal, or a regular expression, and so continues the line before it. The formatter joins such lines, and `biome check --write` formats before it reports, so it never shows them. Run `biome check` without `--write` to see them.
+  - `noDuplicateLogicalOperands` has a safe fix, so `biome check --write` turns `isReady && isReady` into `isReady`.
+  - `noArrayReverse` allows `list.reverse()` as a statement of its own. Elsewhere, it suggests `toReversed()`.
+  - `useSvgViewBox` also reports `<svg><use href="/sprite.svg#check" /></svg>`, where the sprite's symbol can carry the `viewBox` instead.
+- **6 of them are relaxed in `react-balanced`**. The other 8 stay at `warn`.
+  - `noDeclarationsBeforeEarlyExit` → **off**: it reports a variable declared above an early return and used only below it. Where a declaration sits is a style choice.
+  - `noExcessiveNestedCalls` → **off**: at its default `max: 3`, it reports ordinary nested schemas, such as those built with Zod.
+  - `useAsyncPromiseFunction` → **off**: it reports thin wrappers such as `(url) => fetch(url)`, and it clashes with `useAwait` (see the next item).
+  - `useFormMethod` → **off**: it requires an attribute that React 19 logs an error about on some forms (see the next item).
+  - `useGithubActionsWorkflowJobName` → **off**: without a name, GitHub shows the job's ID. Adding one renames the job's check on pull requests.
+  - `useGithubActionsWorkflowStepName` → **off**: it reports every step without a `name`, such as `uses: actions/checkout@v4`, which GitHub already labels by its action or command.
+- **Watch two rules in `react-strict`.**
+  - `useFormMethod` reports `<form action={save}>`, where `save` is a function. React sets the method of such a form itself and logs an error if you add one, so no edit satisfies both. If you use form actions, turn the rule off by category: `"nursery": { "useFormMethod": "off" }`.
+  - `useAsyncPromiseFunction` and `useAwait` clash on a function whose body is `{ return fetch(url) }`. The first reports it without `async`, and the second with it. `return await fetch(url)` satisfies both, and so does the arrow function `async (url) => fetch(url)`.
+- **Excluded: 2 new rules.** `noSolidEarlyReturn` serves only Solid, and `useVueExpose` only Vue.
+- **Counts.** `react-strict` and `react-balanced` go from 491 to 504 explicit rules (nursery 263 → 276), and balanced relaxations go from 68 to 73. Every change is in `nursery`, so the `-stable` variants keep their 228 rules.
+- **The README names one Biome version, 2.6.12, instead of `2.6.11+`.** Biome can remove a nursery rule in a patch release, as it did here, so a later version may not load `react-strict` or `react-balanced`.
+- **Inherited from Biome, through recommended rules, so every preset.**
+  - `biome check --write` no longer applies the fix of `useShorthandFunctionType`. It is now unsafe, because turning an interface into a `type` alias breaks declaration merging.
+  - More reports in SCSS: `noDuplicateProperties` and `noDuplicateCustomProperties` check mixin bodies and top-level `@include` blocks. The first also counts `border-radius` and a `radius` nested in `border` as the same property.
+  - Fewer reports from:
+    - `noAutofocus`, on `<dialog>` and on elements with `popover`;
+    - `noUselessEscapeInString`, on `\#{` in SCSS and on `<\/script>`;
+    - `noInvalidDirectionInLinearGradient`, on directions it can't know, such as `var(--top)`;
+    - `noSuspiciousSemicolonInJsx`, inside `<script>` and `<style>`;
+    - `noDuplicateProperties`, on repeated `composes` declarations.
+  - In Vue, Svelte, and Astro files:
+    - `useIframeTitle`, `useValidAnchor`, and `useMediaCaption` skip elements with a spread attribute that can supply what is missing. So does `useButtonType`, which only `recommended` and `react-recommended` leave on;
+    - `useHeadingContent` and `useAnchorContent` accept a `<slot>`, and the second counts a component with a closing tag as content.
+  - In Svelte files:
+    - `noUnusedVariables` and `noUnusedImports` follow block scope, so they report an import that an `{#each}` name shadows. In components with legacy syntax, such as `export let`, they report nothing;
+    - `useConst` reports a `let` that neither the script nor the template reassigns;
+    - `noDuplicateAttributes` accepts several `on:` directives for one event, and `noGlobalAssign` accepts a name that the module script declares.
+- **Inherited from Biome, through the parser, formatter, and fixes, so every preset.**
+  - Svelte and Astro, because these presets enable full HTML support: four formatting fixes, `{#await}` patterns, and valid components that used to fail to parse.
+  - JavaScript: `delete (a, b)` now parses.
+  - Fixes applied in bulk leave code under a `biome-ignore` comment alone, in Vue, Svelte, and Astro files and in code embedded in JavaScript and Markdown.
+  - In editors, formatting a selection in an HTML, Vue, Svelte, or Astro file no longer causes an internal error.
+  - Diagnostics use less memory.
+- **Inherited from Biome, through opt-in rules these presets list.**
+  - `react-strict`, `react-balanced`, and both `-stable` variants:
+    - `noUndeclaredVariables` reports `$store` in a Svelte `<script module>` and in `.svelte.js` and `.svelte.ts` files;
+    - `useNamingConvention` offers no fix for a name that the component's template uses;
+    - `useIframeSandbox` skips elements with a spread attribute in Vue, Svelte, and Astro files.
+  - `react-strict` and `react-balanced` only: `noUnusedClasses` checks classes built with an SCSS `&` suffix, such as `&__element`, and `useControlLabel` accepts a `<slot>`.

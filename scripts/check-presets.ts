@@ -47,7 +47,8 @@ const EXCLUDED_LANGUAGES = new Set(['graphql', 'md'])
  * evaluating the domain half alone would flag every listed rule that belongs
  * only to domains the requirement does not name (`types`, `playwright`,
  * `drizzle`, `tailwind`, `tanstackQuery`, `turborepo`, `convex`,
- * `biomePlugin`) — each of them a js/ts rule.
+ * `biomePlugin`, `github`), although each qualifies through its language — the
+ * `github` rules through YAML, for example.
  *
  * `scss` is named on its own because Biome tags SCSS examples apart from CSS:
  * with `css` alone, a rule documented only in SCSS — `noMissingScssInterpolation`
