@@ -1064,6 +1064,13 @@ in all six presets and SHALL be named in the README's Defaults section.
 - **WHEN** a setting's default is harmless but differs from a maintainer's taste
 - **THEN** no preset sets it
 
+#### Scenario: Writing out the documented default changes the output
+
+- **WHEN** a setting's documented default, written out, makes Biome format a file
+  differently than it does with the setting unset — for example
+  `formatter.bracketSpacing: true`, which adds spaces inside YAML lists
+- **THEN** no preset sets it, and the README's Defaults section does not list it
+
 ### Requirement: Installer changes are sized by what users see
 
 A release that changes the installer SHALL be a `minor` when it changes what the
@@ -1088,3 +1095,23 @@ release also changes presets, the larger of the two sizes applies.
 - **WHEN** a pass advances the presets' `$schema` target, so the installer installs the
   newer Biome, and changes neither the installer's code nor a rule list
 - **THEN** the release stays a `patch`
+
+### Requirement: Shared setting changes are sized by their effect on consumers' files
+
+A release that adds, removes, or changes a preset setting outside the rule lists SHALL
+be a `minor` when Biome then formats, parses, or reports any file differently, and a
+`patch` when it does not. The `$schema` target SHALL NOT count as such a setting. When a
+release also makes changes sized by another requirement, the largest size applies.
+
+#### Scenario: Setting change alters formatting
+
+- **WHEN** a change removes a setting from the presets and some files that passed
+  `biome check` now fail it, or the reverse
+- **THEN** a `minor` changeset is created that names the setting, the files affected, and
+  what consumers have to run
+
+#### Scenario: Setting change alters nothing
+
+- **WHEN** a change removes a setting whose value matches what Biome does without it, for
+  every language the presets format
+- **THEN** a `patch` changeset is created that names the setting

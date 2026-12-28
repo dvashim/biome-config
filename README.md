@@ -175,7 +175,6 @@ All six presets share these settings. They differ only in `files.includes` and l
 |--------|-------|
 | attributePosition | `"auto"` |
 | bracketSameLine | `false` |
-| bracketSpacing | `true` |
 | expand | `"auto"` |
 | formatWithErrors | `false` |
 | indentStyle | `"space"` |
