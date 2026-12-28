@@ -91,7 +91,7 @@ When you change `scripts/check-presets.ts`, keep two properties the spec require
 - A new rule goes into **both** `react-strict` and `react-balanced` at `warn`. Balanced may relax a stylistic, noisy, or broadly firing rule to `info` or `off`. Each relaxation gets a row, with its reason, in the README's balanced table. Nothing compares those rows, or the README's Defaults tables, with the presets, so check them by hand.
 - Add `options` only to override an upstream default, never to restate one.
 - Rules that do nothing until the consumer configures them (`noRestricted*` and similar) are listed as a bare severity string with no `options`, at the same severity in both presets.
-- Settings outside rule options keep Biome's default unless that default damages files the presets process. A protective setting goes in the shared block and in the README's Defaults section; `markdown.parser.frontmatter: true` is the only one so far.
+- Settings outside rule options keep Biome's default unless that default damages files the presets process. Don't write a default out either: `formatter.bracketSpacing: true` is the documented default, but written out it adds spaces inside YAML lists. A protective setting goes in the shared block and in the README's Defaults section; `markdown.parser.frontmatter: true` is the only one so far.
 - What a rule reports (its languages, its false positives, whether a dependency gates it) is measured by running it on fixtures under the pinned release, never inferred from docs or sibling rules. Those measurements drive balanced relaxations and changeset caveats.
 
 ## Biome target vs. installed binary
@@ -121,8 +121,8 @@ Plan the pass as an OpenSpec change named `upgrade-biome-<x-y-z>`. Before starti
 ## Changesets, commits, CI
 
 - **Size the changeset by published impact:**
-  - `minor` when a preset's rule list changes (a rule added, removed, renamed, or re-leveled), or when `init` asks, accepts, writes, or installs something different;
-  - `patch` when only the `$schema` target moves, only `README.md` changes, or `init` is only fixed to match its spec;
+  - `minor` when a preset's rule list changes (a rule added, removed, renamed, or re-leveled), when a setting outside the rule lists changes and Biome then formats, parses, or reports any file differently, or when `init` asks, accepts, writes, or installs something different;
+  - `patch` when only the `$schema` target moves, such a setting changes with no effect on any file, only `README.md` changes, or `init` is only fixed to match its spec;
   - **none** when none of `dist/*.json`, `bin/`, and `README.md` changes.
 - **Write the changeset by hand** as `.changeset/<change-name>.md`, with front matter `"@dvashim/biome-config": minor`. `pnpm changeset` is interactive, and with `"commit": true` it commits on its own. The body becomes the published CHANGELOG entry, so follow the newest entry's structure. A Biome bump lists what consumers inherit under **Inherited from Biome**, which the README promises.
 - **Commit messages** follow Conventional Commits: `feat: target Biome 2.6.6 and add 70 nursery rules`, `chore(openspec): archive upgrade-biome-2-6-6 and sync its spec`, `build(deps-dev): …`, `docs: …`.

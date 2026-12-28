@@ -17,7 +17,6 @@
   "formatter": {
     "attributePosition": "auto",
     "bracketSameLine": false,
-    "bracketSpacing": true,
     "expand": "auto",
     "formatWithErrors": false,
     "indentStyle": "space",
