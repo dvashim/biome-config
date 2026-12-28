@@ -4,17 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-`@dvashim/biome-config` publishes six Biome configuration presets that consumers `extends` from their own `biome.json`. The JSON in `dist/` is the source: checked in, published as-is, no build step. The only code is four Node scripts in `scripts/`, which share `scripts/shared.ts`. There are no tests: each `check:*` script is a standalone check that you can run by itself, and CI runs them all on every PR.
+`@dvashim/biome-config` publishes six Biome configuration presets that consumers `extends` from their own `biome.json`. The JSON in `dist/` is the source: checked in, published as-is, no build step. The package also ships one command, `init`, in `bin/`. The only other code is the Node scripts in `scripts/`, which share `scripts/shared.ts` and aren't published. There are no tests: each `check:*` script is a standalone check that you can run by itself, and CI runs them all on every PR.
 
 ## Commands
 
 - `pnpm run check`: every `check:*` script in parallel, which is everything CI runs. It takes a few seconds. This is the final gate.
 - `pnpm run check:presets`: preset invariants, offline, under a second. Iterate with this one.
+- `pnpm run check:init`: runs `init` against temporary projects and loads each result in the pinned Biome. Offline unless the installed Biome differs from the pinned one. Iterate with this one on `bin/`.
 - `pnpm sync-stable` / `pnpm run check:sync-stable`: regenerate / verify the `-stable` presets.
 - `pnpm sync-rule-metadata` / `pnpm run check:rule-metadata`: regenerate / verify `audit/rule-metadata.json`.
 - `pnpm sync-chart` / `pnpm run check:sync-chart`: redraw / verify `assets/presets.svg`, the README's chart.
 - `pnpm exec biome check --write`: format **and** sort keys. Run it after every `dist/*.json` edit. `check:biome` runs the same command without writing, so unsorted keys and lint errors fail `pnpm run check`.
-- `pnpm run check:types`: `tsc --noEmit` over `scripts/`. The scripts run directly on Node ≥ 24 via type stripping, so use only erasable TypeScript syntax: no enums, namespaces, or parameter properties.
+- `pnpm run check:types`: `tsc --noEmit` over `bin/` and `scripts/`. The scripts run directly on Node ≥ 24 via type stripping, so use only erasable TypeScript syntax: no enums, namespaces, or parameter properties.
 - `pnpm exec biome explain <rule>`: rule details for the **installed** binary, which may not be the pinned release (see below).
 
 ## How the pieces fit together
@@ -30,7 +31,7 @@ The four parent presets (`recommended`, `react-recommended`, `react-strict`, `re
 
 CI byte-compares the first three rows with a fresh regeneration. `check:presets` then uses `audit/rule-metadata.json` as its reference for the presets and the README.
 
-`sync-stable` and `sync-rule-metadata` run Biome through `biomeExecutable()` in `scripts/shared.ts`. It calls the platform binary directly, because the npm wrapper starts Node on every call and the metadata sweep makes one call per rule.
+`sync-stable`, `sync-rule-metadata`, and `check:init` run Biome through `biomeExecutable()` in `scripts/shared.ts`. It calls the platform binary directly, because the npm wrapper starts Node on every call and the metadata sweep makes one call per rule.
 
 ## Presets
 
@@ -54,6 +55,16 @@ Each React preset also has a slash alias (`./react/strict` = `./react-strict`) i
 - **Use `"preset": "recommended"`**, never the deprecated `recommended` field.
 - **Key order** comes from the `useSortedKeys` assist with `groupByNesting`. Within a category, string-valued rules (`"warn"`) sort before object-valued ones, and the comparison is not plain lexicographic, so let the assist sort rather than sorting by hand.
 - **Root `biome.json`** extends `dist/biome.recommended.json`, so editing that preset changes how this repo checks itself. It also adds the sorted-keys assist and excludes all Markdown, so Biome never rewrites `README.md`, `CHANGELOG.md`, or OpenSpec files.
+
+## The `init` command
+
+`npx @dvashim/biome-config@latest init` installs the presets and writes a config that extends one. Its spec is `openspec/specs/config-installer/spec.md`.
+
+- **`bin/` is JavaScript with JSDoc types.** Node refuses to strip types under `node_modules`, so TypeScript there would need a build step. Don't add a runtime dependency either: every consumer would install it.
+- **Versions are read, never written down.** The package version comes from `package.json` and the Biome version from the preset's `$schema`, so a version-tracking pass doesn't touch `bin/`.
+- **A new or renamed preset needs a `MENU` entry** in `bin/init.js`. `check:init` fails without one.
+- **The written config stays minimal.** Any setting in it overrides the preset, so add one only when a project's layout can't work without it.
+- **The plan is the contract.** `buildPlan` decides everything, the user confirms it, and `apply` only carries it out. The install runs first, so a failure leaves no config behind.
 
 ## What `check:presets` enforces
 
@@ -87,7 +98,7 @@ When you change `scripts/check-presets.ts`, keep two properties the spec require
 
 The presets **target** the version in their `$schema` URLs. Dependabot routinely moves the installed `@biomejs/biome` ahead of it. This "split state" is expected, and it's what triggers a version-tracking pass. While it lasts:
 
-- `check:rule-metadata` fetches the pinned release with `pnpm dlx`, so `pnpm run check` needs network access.
+- `check:rule-metadata` and `check:init` fetch the pinned release with `pnpm dlx`, so `pnpm run check` needs network access.
 - `biome explain` describes the installed binary. For the pinned release, read `.rules.<name>` in `audit/rule-metadata.json`.
 - Biome prints a harmless "configuration schema version does not match" notice.
 
@@ -110,9 +121,9 @@ Plan the pass as an OpenSpec change named `upgrade-biome-<x-y-z>`. Before starti
 ## Changesets, commits, CI
 
 - **Size the changeset by published impact:**
-  - `minor` when a preset's rule list changes (a rule added, removed, renamed, or re-leveled);
-  - `patch` when only the `$schema` target moves or only `README.md` changes;
-  - **none** when neither `dist/*.json` nor `README.md` changes.
+  - `minor` when a preset's rule list changes (a rule added, removed, renamed, or re-leveled), or when `init` asks, accepts, writes, or installs something different;
+  - `patch` when only the `$schema` target moves, only `README.md` changes, or `init` is only fixed to match its spec;
+  - **none** when none of `dist/*.json`, `bin/`, and `README.md` changes.
 - **Write the changeset by hand** as `.changeset/<change-name>.md`, with front matter `"@dvashim/biome-config": minor`. `pnpm changeset` is interactive, and with `"commit": true` it commits on its own. The body becomes the published CHANGELOG entry, so follow the newest entry's structure. A Biome bump lists what consumers inherit under **Inherited from Biome**, which the README promises.
 - **Commit messages** follow Conventional Commits: `feat: target Biome 2.6.6 and add 70 nursery rules`, `chore(openspec): archive upgrade-biome-2-6-6 and sync its spec`, `build(deps-dev): …`, `docs: …`.
 - **CI:** PRs to `main` run `pnpm ci` and `pnpm run check`. On push to `main`, `release.yml` re-runs the check, and `changesets/action` opens the Version Packages PR or publishes to npm.

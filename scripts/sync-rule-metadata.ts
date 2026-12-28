@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
-import { delimiter, dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import {
-  biomeExecutable,
+  type Binary,
   type Command,
-  INSTALLED_BIOME,
-  pinnedVersion,
+  fail,
+  mapWithLimit,
   type RuleMetadata,
-  readJson,
+  readTargetVersion,
   readText,
+  reason,
+  resolveBiome,
   root,
   run,
   SNAPSHOT,
   type Snapshot,
 } from './shared.ts'
-
-const TARGET_SOURCE = 'dist/biome.recommended.json'
 
 /**
  * Keys that sit beside rules without being rules, at both levels the sweep
@@ -34,143 +34,6 @@ const { values: options } = parseArgs({
     check: { default: false, type: 'boolean' },
   },
 })
-
-function fail(message: string): never {
-  console.error(message)
-  process.exit(1)
-}
-
-/** The version the presets target, parsed from their pinned `$schema` URL. */
-async function readTargetVersion(): Promise<string> {
-  const { $schema } = await readJson<{ $schema?: string }>(TARGET_SOURCE)
-  const version = pinnedVersion($schema)
-  if (!version) {
-    fail(`could not parse a Biome version from ${TARGET_SOURCE}: ${$schema}`)
-  }
-  return version
-}
-
-/**
- * What a run sweeps with, and how it was obtained, as its output reports it.
- * `packageDir` is the swept release's own package, where one is at hand.
- */
-type Binary = {
-  argv: Command
-  source: 'override' | 'installed' | 'fetched'
-  packageDir?: string | undefined
-}
-
-/**
- * Biome ships no structured rule-metadata API: `biome explain` prints prose,
- * one rule per invocation, so the snapshot can only be read from a binary of
- * the release it describes. That is the release the presets pin, never merely
- * the one installed, and it is resolved in order:
- *
- * 1. `--biome <command>`, kept for bootstrap and back-fill, e.g.
- *    `--biome "pnpm dlx @biomejs/biome@2.5.9"` — honoured only when it reports
- *    the pinned version;
- * 2. the installed binary, when it is that release, which needs no network;
- * 3. otherwise the release itself, fetched with `pnpm dlx`.
- *
- * The split state an automated bump leaves behind is therefore verified rather
- * than skipped, and a release that cannot be obtained fails the run instead of
- * letting an unverified snapshot pass.
- */
-async function resolveBiome(target: string, purpose: string): Promise<Binary> {
-  const installed =
-    (await packageVersion(INSTALLED_BIOME)) === target
-      ? INSTALLED_BIOME
-      : undefined
-
-  if (options.biome !== undefined) {
-    const argv = parseCommand(options.biome)
-    const version = await versionOf(
-      argv,
-      `could not run --biome "${options.biome}"`
-    )
-    if (version !== target) {
-      fail(
-        `--biome runs Biome ${version}, but the presets pin ${target}; `
-          + `${SNAPSHOT} describes only the pinned release.`
-      )
-    }
-    return { argv, packageDir: installed, source: 'override' }
-  }
-
-  const packageDir = installed ?? (await fetchPackage(target, purpose))
-  return {
-    argv: [await biomeExecutable(packageDir)],
-    source: installed ? 'installed' : 'fetched',
-    packageDir,
-  }
-}
-
-/**
- * The `@biomejs/biome` package of `version`, fetched and cached by `pnpm dlx`.
- * `dlx` runs a command with the fetched package's `.bin` directory on its PATH,
- * and `.bin` sits beside the `@biomejs` scope, which is how the package is found.
- * The PATH can also name this repository's own `.bin`, hence the version test.
- */
-async function fetchPackage(version: string, purpose: string): Promise<string> {
-  const context = `could not obtain Biome ${version} to ${purpose} ${SNAPSHOT}`
-  let path: string
-  try {
-    path = await run([
-      'pnpm',
-      'dlx',
-      `--package=@biomejs/biome@${version}`,
-      'node',
-      '-p',
-      'process.env.PATH',
-    ])
-  } catch (error) {
-    fail(`${context}:\n${reason(error)}`)
-  }
-  for (const bin of path.trim().split(delimiter)) {
-    const packageDir = join(dirname(bin), '@biomejs/biome')
-    if ((await packageVersion(packageDir)) === version) return packageDir
-  }
-  fail(`${context}: \`pnpm dlx\` did not provide it`)
-}
-
-/** The version of the package in `packageDir`, or `undefined` when none is there. */
-async function packageVersion(packageDir: string): Promise<string | undefined> {
-  try {
-    const text = await readFile(join(packageDir, 'package.json'), 'utf8')
-    return (JSON.parse(text) as { version: string }).version
-  } catch {
-    return undefined
-  }
-}
-
-function parseCommand(text: string): Command {
-  const [command, ...args] = text.trim().split(/\s+/)
-  if (!command) fail('--biome was given an empty command')
-  return [command.includes('/') ? resolve(root, command) : command, ...args]
-}
-
-/** The version `argv` reports; the run fails with `context` when it cannot say. */
-async function versionOf(argv: Command, context: string): Promise<string> {
-  let stdout: string
-  try {
-    stdout = await run([...argv, '--version'])
-  } catch (error) {
-    fail(`${context}:\n${reason(error)}`)
-  }
-  const version = stdout.match(/\d+\.\d+\.\d+/)?.[0]
-  if (!version) fail(`${context}: no version in "${stdout.trim()}"`)
-  return version
-}
-
-/** The most telling text an `execFile` rejection carries. */
-function reason(error: unknown): string {
-  const { message, stderr, stdout } = error as {
-    message?: string
-    stderr?: string
-    stdout?: string
-  }
-  return stderr?.trim() || stdout?.trim() || message || String(error)
-}
 
 /**
  * The rule set for `version`, from the schema inside its package, or from the
@@ -327,27 +190,6 @@ function parseExplain(report: string): RuleMetadata | undefined {
   }
 }
 
-/** Runs `fn` over `items` with a bounded number of concurrent invocations. */
-async function mapWithLimit<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T) => Promise<R>
-): Promise<R[]> {
-  const results = new Array<R>(items.length)
-  let next = 0
-  const workers = Array.from(
-    { length: Math.min(limit, items.length) },
-    async () => {
-      while (next < items.length) {
-        const index = next++
-        results[index] = await fn(items[index] as T)
-      }
-    }
-  )
-  await Promise.all(workers)
-  return results
-}
-
 async function sweep(biome: Binary, version: string): Promise<Snapshot> {
   const names = await readRuleNames(version, biome.packageDir)
   const limit = Math.max(1, Math.min(16, availableParallelism() - 2))
@@ -405,9 +247,13 @@ async function serialize(snapshot: Snapshot, argv: Command): Promise<string> {
 }
 
 const target = await readTargetVersion()
+// Biome ships no structured rule-metadata API: `biome explain` prints prose, one
+// rule per invocation, so the snapshot can only be read from a binary of the
+// release it describes.
 const biome = await resolveBiome(
   target,
-  options.check ? 'verify' : 'regenerate'
+  `${options.check ? 'verify' : 'regenerate'} ${SNAPSHOT}`,
+  options.biome
 )
 const swept = `Biome ${target} (${biome.source})`
 

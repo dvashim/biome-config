@@ -1,7 +1,9 @@
 {
-  "include": ["scripts"],
+  "include": ["bin", "scripts"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true,
     "erasableSyntaxOnly": true,
     "lib": ["esnext"],
     "module": "nodenext",
