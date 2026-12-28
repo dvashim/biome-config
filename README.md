@@ -13,7 +13,7 @@ Shared [Biome](https://biomejs.dev) presets that you extend in your own `biome.j
 - **Pick your strictness.** Six presets, from Biome's own recommended rules up to 504 explicitly configured rules.
 - **React, Next.js, and React Native.** Framework rules are enabled by name, so they don't depend on Biome detecting the framework.
 - **Experimental rules are optional.** The `-stable` presets leave out Biome's nursery rules.
-- **Plain JSON.** No build step and no runtime dependencies.
+- **Plain JSON presets.** No build step and no runtime dependencies. The package's only code is the optional [`init` command](#installation).
 
 ## Table of contents
 
@@ -36,9 +36,41 @@ Shared [Biome](https://biomejs.dev) presets that you extend in your own `biome.j
 | [Biome](https://biomejs.dev) | **2.6.12** |
 | Node.js | **>= 24** |
 
-The presets turn on Biome's Git integration, so your project also needs a Git repository or a `.gitignore` file. [Without either](#biome-couldnt-find-an-ignore-file), Biome stops with an error.
+The presets turn on Biome's Git integration, so your project's folder also has to be the root of a Git repository or contain a `.gitignore` file. [Otherwise](#biome-couldnt-find-an-ignore-file) Biome stops with an error, unless you add one setting. The `init` command below adds it for you.
 
 ## Installation
+
+Run this in your project's folder and pick a preset from the menu:
+
+```bash
+npx @dvashim/biome-config@latest init
+```
+
+`pnpm dlx`, `bunx`, and `yarn dlx` (Yarn 2 or later) work in place of `npx`. The command:
+
+- installs the presets and the Biome release they target, with the package manager your project uses;
+- writes a `biome.json` that extends the preset, and adapts it to a monorepo package or a subfolder of a Git repository;
+- offers to add `check`, `fix`, and `format` scripts to your `package.json`.
+
+It shows the full plan and changes nothing until you confirm. The install command in that plan is the only command it runs. If you already have a Biome config, you choose whether to replace it or keep it.
+
+| Option | Effect |
+|---|---|
+| `--preset <name>` | Uses this preset without asking, for example `react-balanced` |
+| `-y`, `--yes` | Accepts every default, including the preset that fits your project |
+| `--force` | Replaces an existing Biome config |
+| `--no-install` | Writes the config without installing the packages |
+| `--no-scripts` | Leaves the scripts in `package.json` alone |
+
+In CI, or from a coding agent, nobody can answer the questions, so pass the options instead:
+
+```bash
+npx @dvashim/biome-config@latest init --yes --preset react-balanced
+```
+
+Some package managers hold back versions that are only hours old. If the install fails for that reason right after a release, run the command again a day later.
+
+### Manual installation
 
 Install the presets together with Biome, which is not bundled:
 
@@ -56,13 +88,15 @@ yarn add -D -E @dvashim/biome-config @biomejs/biome
 bun add -D -E @dvashim/biome-config @biomejs/biome
 ```
 
+With Yarn 2 or later, set `nodeLinker: node-modules` in `.yarnrc.yml`. Biome can't find the presets under Yarn's default Plug'n'Play, so `init` stops if this setting is missing.
+
 `-E` saves exact versions, as [Biome recommends](https://biomejs.dev/internals/versioning/), because even its patch releases can change lint and formatting results.
 
 **Update both packages together.** The presets list rules by name, so they can [fail to load](#found-an-unknown-key) in any other Biome version: an older one may not have a rule yet, and a newer one may have removed it.
 
 ## Usage
 
-Create a `biome.json` in your project root and extend a preset:
+If you didn't use `init`, create a `biome.json` in your project root and extend a preset:
 
 ```json
 {
@@ -72,6 +106,8 @@ Create a `biome.json` in your project root and extend a preset:
 ```
 
 In a React project, extend `@dvashim/biome-config/react-balanced` instead. [Configurations](#configurations) compares all the presets.
+
+Don't add `extends` to the file that `biome init` creates. That file sets tabs and double quotes and turns the Git integration off, and your own settings override the preset's.
 
 Then run Biome:
 
@@ -458,7 +494,22 @@ Biome's [migration guide](https://biomejs.dev/guides/migrate-eslint-prettier/) h
 
 ### Biome couldn't find an ignore file
 
-The presets turn on Biome's Git integration, which needs a Git repository or a `.gitignore` file. Run `git init`, add a `.gitignore`, or turn the integration off:
+The presets turn on Biome's Git integration, which looks for ignore rules in the folder of your `biome.json`.
+
+If that folder is inside a Git repository but isn't its root, point Biome at the root:
+
+```json
+{
+  "extends": ["@dvashim/biome-config"],
+  "vcs": {
+    "root": ".."
+  }
+}
+```
+
+Do this even if the folder has its own `.gitignore`. Biome then starts without the setting, but it doesn't follow the repository's ignore rules.
+
+If there is no Git repository, run `git init`, add a `.gitignore` that isn't empty, or turn the integration off:
 
 ```json
 {

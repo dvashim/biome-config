@@ -28,6 +28,9 @@
     }
   ],
   "type": "module",
+  "bin": {
+    "biome-config": "bin/biome-config.js"
+  },
   "exports": {
     ".": "./dist/biome.recommended.json",
     "./react-balanced": "./dist/biome.react-balanced.json",
@@ -43,12 +46,14 @@
     "./recommended": "./dist/biome.recommended.json"
   },
   "files": [
+    "bin",
     "dist"
   ],
   "scripts": {
     "changeset": "changeset",
     "check": "pnpm run \"/^check:.*/\"",
     "check:biome": "biome check",
+    "check:init": "node scripts/check-init.ts",
     "check:presets": "node scripts/check-presets.ts",
     "check:publint": "publint --strict",
     "check:rule-metadata": "node scripts/sync-rule-metadata.ts --check",
