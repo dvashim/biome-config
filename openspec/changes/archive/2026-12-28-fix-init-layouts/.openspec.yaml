@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-12-28
+goal: "Make init work, or say what is wrong, in six layouts where it fails today."

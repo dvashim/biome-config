@@ -366,10 +366,10 @@ without regenerating the snapshot fails that check.
 
 A Biome version-tracking pass, and any other change, SHALL create a Changesets
 release when it edits the consumer-facing published surface — any `dist/*.json`
-preset or `README.md` — and SHALL NOT create a changeset when it edits only dev
-dependencies (including the `@biomejs/biome` devDependency range), the root
-`biome.json`, planning artifacts, or OpenSpec-generated tooling assets while
-leaving every `dist/*.json` preset and `README.md` unchanged. When such a
+preset, the published installer, or `README.md` — and SHALL NOT create a changeset
+when it edits only dev dependencies (including the `@biomejs/biome` devDependency
+range), the root `biome.json`, planning artifacts, or OpenSpec-generated tooling
+assets while leaving that surface unchanged. When such a
 release only advances the pinned `$schema` target to a newer stable Biome
 version and makes no preset rule-list change, it SHALL be a `patch`. When the
 release also changes a preset rule list — adding, removing, renaming, or
@@ -396,8 +396,8 @@ whether or not it is named in the package's `files` list.
 
 #### Scenario: Dev-only or no-op pass creates no changeset
 
-- **WHEN** a pass leaves every `dist/*.json` preset and `README.md` unchanged — for
-  example it confirms the presets already target the npm `latest` Biome release, or
+- **WHEN** a pass leaves every `dist/*.json` preset, the published installer, and
+  `README.md` unchanged — for example it confirms the presets already target the npm `latest` Biome release, or
   it only bumps dev dependencies or regenerates tooling assets
 - **THEN** no changeset is created and no release is published
 
@@ -1063,3 +1063,28 @@ in all six presets and SHALL be named in the README's Defaults section.
 
 - **WHEN** a setting's default is harmless but differs from a maintainer's taste
 - **THEN** no preset sets it
+
+### Requirement: Installer changes are sized by what users see
+
+A release that changes the installer SHALL be a `minor` when it changes what the
+installer asks, accepts, writes, or installs, and a `patch` when it only corrects
+behavior that did not match the `config-installer` capability. A Biome version the
+installer picks up from the presets SHALL NOT count as an installer change. When a
+release also changes presets, the larger of the two sizes applies.
+
+#### Scenario: Installer feature ships as a minor
+
+- **WHEN** a change adds an option to the installer and no preset changes
+- **THEN** a `minor` changeset is created that describes the option
+
+#### Scenario: Installer fix ships as a patch
+
+- **WHEN** a change only makes the installer behave as already specified, and no preset
+  changes
+- **THEN** a `patch` changeset is created that names the corrected behavior
+
+#### Scenario: Presets move to a new Biome release
+
+- **WHEN** a pass advances the presets' `$schema` target, so the installer installs the
+  newer Biome, and changes neither the installer's code nor a rule list
+- **THEN** the release stays a `patch`
